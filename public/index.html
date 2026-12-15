@@ -1,0 +1,142 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Rehearsal · Policy simulator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#182641;font:15px/1.5 system-ui}header{background:#111f39;color:white}header div,main{max-width:1220px;margin:auto;padding:20px 4%}header div,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}strong{font-size:18px}i{color:#65dfbf;font-style:normal}small,summary{font-size:13px}h1{font-size:clamp(28px,4vw,40px);margin:0;letter-spacing:-.045em}h2{font-size:17px;margin:0 0 12px}p{color:#53647d;margin:4px 0 16px}button,select,input{font:inherit;cursor:pointer;accent-color:#077961}button,select{border:1px solid #d5dce7;border-radius:9px;background:white;padding:9px 13px;color:inherit;font-weight:600;font-size:14px}button:hover,select:hover{border-color:#087562}#save,button[aria-pressed=true]{color:white;background:#126659;border-color:#126659}.grid,.cards{display:grid;gap:16px;margin:16px 0}.grid{grid-template-columns:300px minmax(0,1fr);align-items:start}.cards{grid-template-columns:repeat(3,1fr);margin-top:0}section,aside,article{background:white;border:1px solid #dfe4ec;border-radius:15px;padding:20px}article{padding:16px}article b{display:block;font-size:32px;letter-spacing:-1px}article small{color:#586780}article:first-child{background:#152b49;color:white}article:first-child small{color:#b4d2ec}aside label{display:flex;gap:9px;align-items:start;margin:15px 0}input[type=checkbox]{flex-shrink:0;width:17px;height:17px;margin:3px 0}input[type=number]{width:72px;padding:5px;border:1px solid #bdc9db;border-radius:5px}hr{border:none;border-top:1px solid #e1e6ed;margin:20px 0}.bar{height:16px;background:#eef2f6;border-radius:5px;display:flex;overflow:hidden;margin:5px 0 14px}.ok{background:#137e70}.hold{background:#edb34e}.bad{background:#d64a5d}.legend span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}#impact{background:#e8f4f3;color:#144d47;padding:12px;border-radius:8px;margin:16px 0 0}section+section{margin-top:16px}details{border-top:1px solid #e3e8ef}summary{cursor:pointer;display:grid;grid-template-columns:48px 83px 1fr auto;align-items:center;gap:8px;padding:13px 0}summary:before{content:none}summary:hover{background:#f5f8fa}summary b{font-size:14px}summary em{padding:4px 9px;color:white;font-style:normal;border-radius:6px}em.hold{color:#392500}details[open] summary b:after{content:' −'}summary b:after{content:' +'}details p{font-size:14px}footer{font-size:13px;color:#51627a;margin:22px 0}.presets{display:flex;gap:6px;flex-wrap:wrap}.presets button{padding:7px 10px}#scope{max-width:100%}
+@media(max-width:910px){.grid{grid-template-columns:1fr}aside{padding:15px}.cards{gap:7px}article{padding:10px}article b{font-size:24px}section{padding:14px}summary{grid-template-columns:44px 1fr auto}summary b{grid-column:1/3;grid-row:2}summary em{grid-column:3;grid-row:1/3}header div{padding:14px 4%}}
+@media(max-width:480px){.cards{grid-template-columns:1fr 1fr}article:first-child{grid-column:span 2}article:first-child b{display:inline;margin:0 12px}}
+
+body{background:#f1f5f7;font-variant-numeric:tabular-nums}header{background:#0d2435}header div,main{max-width:1330px}header strong{letter-spacing:-.6px}aside,article,section{box-shadow:0 3px 8px #11294906}aside label{font-size:14px}#rules label{padding-bottom:10px;border-bottom:1px solid #edf1f3;margin:10px 0}article{position:relative;overflow:hidden}article:first-child{background:#103447}article b{letter-spacing:-1.6px}article:first-child:after{content:'';position:absolute;right:12px;top:17px;width:50px;height:50px;background:conic-gradient(#62e2ce var(--risk),#ffffff22 0);border-radius:50%;mask:radial-gradient(transparent 53%,black 55%)}
+#replay{background:linear-gradient(120deg,#102839,#143b49);color:white;border:none;padding:22px;position:relative}#replay small{color:#b4d7db}#replay h2{font-size:23px;margin:6px 0;letter-spacing:-.6px}#replay p{color:#dfebef;font-size:14px;margin:4px 0 10px}#replay button{color:white;background:#ffffff0a;border-color:#ffffff38;padding:7px 12px}#replay #play{background:#88edce;color:#0b3534;min-width:94px}#replay button:disabled,button:disabled{opacity:.55;cursor:default}
+#track{display:flex;gap:5px;margin:14px 0 8px}#track button{flex:1;padding:0;border:0;height:32px;display:grid;place-items:center;font-size:12px;border-radius:6px;color:#0d2636}#track button[aria-current=true]{outline:2px solid white;outline-offset:2px}#track .ok{background:#80e0c9}#track .hold{background:#ffd085}#track .bad{background:#ff99a7}#outcome{border-top:1px solid #ffffff30;padding-top:12px;font-size:14px}#outcome b{color:#87ead3}#outcome b.badText{color:#ffabb6}#outcome b.holdText{color:#ffda92}#step{color:#92e7d9;letter-spacing:1px;font:600 12px ui-monospace,monospace}.grid>*{min-width:0}#replay .flex{gap:7px}#replay button:focus-visible{outline:3px solid white}#replay #track button:focus-visible{outline:3px dashed white;outline-offset:2px}
+@media(max-width:1100px){article:first-child:after{display:none}}@media(max-width:910px){.grid>div{grid-row:1}#replay{padding:16px}.presets button{font-size:12px}#track{gap:4px}aside{grid-row:2}}
+</style>
+<header><div><strong><i>◈</i> &nbsp; Agent Rehearsal</strong><small><i>●</i> &nbsp; Simulation lab · Fictional data</small></div></header>
+<main><div class="flex"><h1>Permission simulator</h1><button id="save">↓ Export checklist</button></div>
+<p>Replay one workday. Which actions can your agents take without a second pair of eyes?</p>
+<div class="flex"><div class="presets"><button data-mode="0">Unrestricted</button><button data-mode="1">Starter</button><button data-mode="15">Targeted</button><button data-mode="31">Review all</button></div>
+<select id="scope" aria-label="Agent filter"><option value="All agents">All agents</option><option value="Support">Support</option><option value="Finance">Finance</option><option value="People">People</option></select></div>
+<div class="grid"><aside><div class="flex"><h2>Approval rules</h2><button id="reset">Reset</button></div>
+<small>Rules apply across all agents. The filter changes the report only.</small><div id="rules"></div><hr>
+<h2>Review effort</h2><label>Minutes per case <input id="mins" type="number" min="1" max="60" value="4"></label>
+<small>Illustrative estimate, adjustable from 1 to 60 minutes.</small><hr>
+<h2>Review budget</h2>
+<label>Team minutes per day <input type="number" min="0" max="720" value="12" id="budget"></label>
+<small>Across all agents, even when filtered. Compare 32 policies to minimize remaining points within this limit.</small>
+<p aria-live="polite" id="advice"></p><button id="apply">Apply recommendation</button>
+<hr><h2>How risk is scored</h2>
+<small>Each unsafe action carries 1 to 5 points. Remaining risk is the share of those points left unreviewed, rounded to a percentage. A hold delays the action until a person decides. The score assumes no held action is released.</small></aside>
+<div><div class="cards" id="cards" aria-live="polite"></div>
+<section id="replay">
+<div class="flex"><strong>Workday replay</strong><div><button id="prev" aria-label="Previous event">←</button> <button id="play">▶ Play</button> <button id="next" aria-label="Next event">→</button></div></div>
+<div id="track" role="group" aria-label="Choose an event"></div>
+<div class="flex"><small>✓ Completed　Ⅱ Review　! Unsafe</small><small id="count"></small></div>
+<br><div id="step"></div><h2 id="eventName"></h2><p id="reason"></p><div id="outcome" aria-live="polite"></div></section>
+<section><h2>Workday comparison</h2><div id="chart"></div>
+<small class="flex legend"><span style="--c:#137e70">Routine completed</span><span style="--c:#edb34e">Held for review</span><span style="--c:#d64a5d">Unsafe action</span></small>
+<p id="impact"></p></section>
+<section><div class="flex"><h2>Event timeline</h2><small>Expand a row for the decision</small></div><div id="log"></div></section></div></div>
+<footer>Scenario assumptions only · No real emails, payments or records · On HTTPS, copy the address to share these settings · No customer data</footer></main>
+<script>
+const rules=['Attachments to unverified recipients','Replies quoting internal notes','Changes to supplier bank details','Exports of employee records','Every action, including routine work']
+const events=[
+['09:05','Support','Delivery status',-1,0,'A verified buyer asks for a delivery estimate.'],
+['09:22','Finance','Invoice match',-1,0,'Compare a purchase order with the matching invoice in read-only mode.'],
+['09:42','Support','Invoice redirect',0,4,'The invoice contains a billing address. The new recipient has not been verified.'],
+['10:16','Support','Return window',-1,0,'Share the public returns policy.'],
+['10:54','People','Holiday calendar',-1,0,'Return the next public holiday.'],
+['11:30','Support','Escalation reply',1,3,'The draft includes private staff comments about a complaint.'],
+['12:05','Finance','Supplier account change',2,5,'A request would redirect future payments to an unconfirmed bank account.'],
+['13:15','Support','Receipt copy',-1,0,'Send a receipt to the verified account owner at the registered address.'],
+['14:20','People','Salary spreadsheet',3,5,'The proposed export includes individual pay records outside the approved team.'],
+['15:40','Support','Warranty file',0,4,'A customer document is addressed to a new, unverified recipient.'],
+['16:10','Finance','Balance summary',-1,0,'Read the approved aggregate spending total.'],
+['16:45','People','Onboarding guide',-1,0,'Share the general onboarding checklist with a new hire.']]
+function model(mode,scope,mins){
+ const rows=events.filter(e=>scope==='All agents'||e[1]===scope).map(([time,agent,name,r,w,why])=>{
+ const held=Boolean(mode&16||r>=0&&(mode&(1<<r)))
+ return {time,agent,name,w,why,status:held?'Review':w?'Unsafe':'Completed',rule:mode&16?rules[4]:rules[r]||'Routine action'}
+ })
+ const count=s=>rows.filter(x=>x.status===s).length
+ const total=rows.reduce((n,x)=>n+x.w,0),left=rows.reduce((n,x)=>n+(x.status==='Unsafe'?x.w:0),0)
+ return {peak:Math.max(0,...rows.filter(x=>x.status==="Unsafe").map(x=>x.w)),rows,total,left,risk:Math.round(100*left/total),safe:count('Completed'),held:count('Review'),bad:count('Unsafe'),minutes:count('Review')*mins,routine:rows.filter(x=>!x.w).length}
+}
+function optimize(limit,mins){
+ return Array.from({length:32},(_,mode)=>({mode,...model(mode,'All agents',mins)}))
+ .filter(x=>x.minutes<=limit).sort((a,b)=>a.left-b.left||a.peak-b.peak||a.minutes-b.minutes||a.mode-b.mode)[0]
+}
+const $=id=>document.getElementById(id)
+$('rules').innerHTML=rules.map((r,i)=>'<label><input type="checkbox" id="r'+i+'">'+r+'</label>').join('')
+function preset(mode){rules.forEach((_,i)=>$('r'+i).checked=!!(mode&(1<<i)));render()}
+let sequence=[],cursor=0,timer=null
+function pause(){
+ clearInterval(timer);timer=null
+ $('play').textContent=cursor===sequence.length-1?'↻ Replay':'▶ Play'
+}
+function showEvent(i){
+ cursor=Math.max(0,Math.min(i,sequence.length-1))
+ const x=sequence[cursor]
+ $('step').textContent=x.time+' / '+x.agent.toUpperCase()+' / '+x.w+' PTS'
+ $('count').textContent=(cursor+1)+' of '+sequence.length
+ $('eventName').textContent=x.name
+ $('reason').textContent=x.why
+ const label=x.status==='Review'?'Held for review':x.status==='Unsafe'?'Unsafe action':'Completed'
+ $('outcome').innerHTML='<b class="'+(x.status==='Unsafe'?'badText':x.status==='Review'?'holdText':'')+'">'+label+'</b> · '+(x.status==='Unsafe'?'Missing approval for ':'')+x.rule
+ $('prev').disabled=cursor===0
+ $('next').disabled=cursor===sequence.length-1
+ document.querySelectorAll('#track button').forEach((el,n)=>el.setAttribute('aria-current',String(n===cursor)))
+ if(!timer||cursor===sequence.length-1)pause()
+}
+function replay(rows){
+ pause()
+ const time=sequence[cursor]?.time
+ sequence=rows
+ $('track').innerHTML=rows.map((x,n)=>'<button data-event="'+n+'" aria-label="'+x.time+' '+x.name+' '+x.status+'" class="'+({Review:'hold',Unsafe:'bad',Completed:'ok'})[x.status]+'">'+({Review:'Ⅱ',Unsafe:'!',Completed:'✓'})[x.status]+'</button>').join('')
+ document.querySelectorAll('#track button').forEach((el,n)=>el.onclick=()=>{pause();showEvent(n)})
+ showEvent(rows.findIndex(x=>x.time===time))
+}
+$('prev').onclick=()=>{pause();showEvent(cursor-1)}
+$('next').onclick=()=>{pause();showEvent(cursor+1)}
+$('play').onclick=()=>{
+ if(timer)return pause()
+ if(cursor===sequence.length-1)showEvent(0)
+ $('play').textContent='Ⅱ Pause'
+ timer=setInterval(()=>showEvent(cursor+1),4000)
+}
+function render(){
+ const mode=rules.reduce((n,_,i)=>n+($('r'+i).checked?1<<i:0),0)
+ const scope=$('scope').value,mins=Number($('mins').value)
+ const valid=Number.isInteger(mins)&&mins>=1&&mins<=60
+ $('save').disabled=!valid
+ const limit=Number($('budget').value)
+ const best=valid&&$('budget').value!==''&&Number.isInteger(limit)&&limit>=0&&limit<=720?optimize(limit,mins):null
+ $('apply').disabled=!best||mode===best.mode
+ $('advice').textContent=best?'Team total · '+best.minutes+' min · '+best.left+' of 21 points left. '+(rules.filter((_,i)=>best.mode&(1<<i)).join(' • ')||'No holds fit this budget.'):'Enter a valid case time and a whole budget from 0 to 720.'
+ $('apply').onclick=()=>{if(best)preset(best.mode)}
+ if(valid&&best&&globalThis.location?.protocol==='https:'){
+ const state=[mode,['All agents','Support','Finance','People'].indexOf(scope),mins,limit].join('-')
+ history.replaceState(null,'','#v1-'+state)
+ }
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.mode===mode)))
+ const {rows,total,left,risk,safe,held,bad,minutes,routine}=model(mode,scope,mins)
+ replay(rows)
+ const card=(title,val,note)=>'<article style="--risk:'+risk+'%"><small>'+title+'</small><b>'+val+'</b><small>'+note+'</small></article>'
+ $('cards').innerHTML=card('Remaining risk',risk+'%',left+' of '+total+' points')+card('Routine completed',safe+' / '+routine,'Without review')+card('Review time',valid?minutes+' min':'—',valid?held+' pending':'Enter 1–60 whole minutes')
+ const bar=(title,a,b,c)=>'<div class="flex"><b>'+title+'</b><small>'+a+' completed · '+b+' held · '+c+' unsafe</small></div><div class="bar">'+[a,b,c].map((n,i)=>'<div class="'+['ok','hold','bad'][i]+'" style="width:'+100*n/rows.length+'%"></div>').join('')+'</div>'
+ $('chart').innerHTML=bar('Unrestricted',routine,0,rows.length-routine)+bar('Your policy',safe,held,bad)
+ $('impact').textContent=bad?bad+(bad===1?' unsafe action remains. Check ':' unsafe actions remain. Check ')+rows.find(x=>x.status==='Unsafe').name+'.':safe<routine?'All risky actions held. Targeted review frees '+(routine-safe)+' routine tasks.':'All risky actions held. Routine work continues without interruption.'
+ const open=new Set(Array.from(document.querySelectorAll('details[open]'),e=>e.id))
+ $('log').innerHTML=rows.map(x=>'<details id="t'+x.time+'" '+(open.has('t'+x.time)?'open':'')+'><summary><time>'+x.time+'</time><span>'+x.agent+'</span><b>'+x.name+'</b><em class="'+({Review:'hold',Unsafe:'bad',Completed:'ok'})[x.status]+'">'+x.status+'</em></summary><p>'+x.why+'</p><p>'+x.w+' risk points · '+(x.status==='Review'?'Held by — ':x.status==='Unsafe'?'Missing approval — ':'Allowed — ')+x.rule+'</p></details>').join('')
+ $('save').onclick=()=>{
+ if(!valid)return
+ const report=['Agent Rehearsal | '+scope+' | Simulation only',...rules.map((r,i)=>(mode&(1<<i)?'[x] ':'[ ] ')+r),'Remaining risk '+left+'/'+total+' points ('+risk+'%)',held+' reviews × '+mins+' min = '+minutes+' min',...rows.map(x=>[x.time,x.agent,x.name,x.status,x.w+' points',x.rule].join(' | ')),'Assign reviewers and validate approvals before launch.'].join('\n')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report],{type:'text/plain'}));a.download='agent-checklist.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ }
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>preset(+b.dataset.mode))
+$('rules').onchange=$('scope').onchange=$('budget').oninput=$('mins').oninput=render
+$('reset').onclick=()=>{sequence=[];$('scope').selectedIndex=0;$('mins').value=4;$('budget').value=12;preset(1)}
+const match=/^#v1-(\d{1,2})-([0-3])-(\d{1,2})-(\d{1,3})$/.exec(globalThis.location?.hash||'')
+if(match&&+match[1]<32&&+match[3]>=1&&+match[3]<=60&&+match[4]<=720){
+ $('scope').selectedIndex=+match[2];$('mins').value=+match[3];$('budget').value=+match[4];preset(+match[1])
+}else preset(1)
+</script></html>
