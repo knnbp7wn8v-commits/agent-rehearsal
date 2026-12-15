@@ -1,3 +1,48 @@
+# Agent Rehearsal v0.4 | Amplify build evidence | 15 December 2026
+
+[Live demo](https://agent-rehearsal.amplify.app/) · [Application source](https://github.com/knnbp7wn8v-commits/agent-rehearsal/commit/1f082fe57cbfae323ef68e81b5e9feacc1b281b0)
+
+## Installation and provenance
+
+I used the [local skill installation method](https://github.com/aws/agent-toolkit-for-aws/blob/main/skills/README.md) for the [AWS Amplify skill, metadata version 3](https://github.com/aws/agent-toolkit-for-aws/tree/417c8c2819a906255211f65317a225418c7c700f/skills/core-skills/aws-amplify). The original project copy was installed during v0.3. For this verification I staged and reinstalled that pinned copy in `.agents/skills/aws-amplify/`, retaining the original outside the skills directory. I checked the entry point against AWS GitHub (blob 23b005773deeeb1f9aa28e418687003275ea2734) and all 99 files against the original manifest below before and after installation. No global toolkit CLI or MCP service was installed.
+
+## How the skill changed the build checks
+
+The simulator needs a test step even though the site needs no compilation. I used the plain HTML guidance in references/getting-started.md and the deploy fields in references/core-app.md to write [verify-amplify.cjs](verify-amplify.cjs). It checks that Amplify skips dependency installation, runs the policy tests and publishes only public/index.html. A misplaced file in public now fails this local check. The manifest, toolkit and test source stay outside the published directory.
+
+The production deployment fxmo1e2pik predates this local verification. The new verifier is a local preflight and does not change the deployed app or CI command.
+
+## Reproduce from the repository root
+
+Run `node verify-amplify.cjs` for the application checks alone. To reproduce the installation check in a clean checkout with Git and Node.js available, run the following. The destination must be absent.
+
+```sh
+set -e
+source_dir=$(mktemp -d)
+git clone https://github.com/aws/agent-toolkit-for-aws.git "$source_dir"
+git -C "$source_dir" checkout --detach 417c8c2819a906255211f65317a225418c7c700f
+mkdir -p .agents/skills
+test ! -e .agents/skills/aws-amplify
+cp -R "$source_dir/skills/core-skills/aws-amplify" .agents/skills/
+node verify-amplify.cjs .agents/skills/aws-amplify
+```
+
+### Recorded local output
+
+```text
+v24.14.0
+aws-amplify: 99/99 Git blobs match the recorded manifest
+Amplify output: public/index.html only
+32 policies × 4 scopes passed
+Control and export mocks passed
+360 budget checks passed
+URL state and invalid input fallback passed
+1a9ed03ffae082d1ac58086d25cf17f3d65f0056eaf067818eb4131a83efb422  public/index.html
+
+```
+
+---
+
 # Agent Rehearsal · 2026-12-15 · v0.3
 The earlier production release v0.2 used a manual ZIP upload. This record only covers subsequent local development. No CLI installation or cloud deployment of v0.3 is claimed.
 
