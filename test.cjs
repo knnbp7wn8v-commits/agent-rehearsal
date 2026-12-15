@@ -1,0 +1,52 @@
+const assert=require('node:assert/strict')
+const script=require('fs').readFileSync('public/index.html','utf8').split('<script>')[1].split('</script>')[0]
+const model=Function(script.split('const $=')[0]+';return model')()
+for(let n=0;n<32;n++){
+ const all=model(n,'All agents',4)
+ const parts=['Support','Finance','People'].map(s=>model(n,s,4))
+ for(const key of ['total','left','safe','held','bad','minutes','routine'])assert.equal(all[key],parts.reduce((a,x)=>a+x[key],0))
+ assert.equal(all.left,n&16?0:21-(n&1?8:0)-(n&2?3:0)-(n&4?5:0)-(n&8?5:0))
+ for(const x of [all,...parts]){
+ assert.equal(x.safe+x.held+x.bad,x.rows.length)
+ assert.equal(x.safe,n&16?0:x.routine)
+ assert.equal(x.minutes,x.held*4)
+ assert.ok(x.risk>=0&&x.risk<=100)
+ }
+}
+console.log('32 policies × 4 scopes passed')
+const elements={scope:{value:'All agents'},mins:{value:'4'}},link={click(){this.clicked=true}}
+let file
+const doc={getElementById:id=>elements[id]??={},querySelectorAll:()=>[],createElement:()=>link}
+const preset=Function('document','URL','setTimeout',script+';return preset')(doc,{createObjectURL(blob){file=blob}},()=>{})
+assert.match(elements.cards.innerHTML,/62%/)
+preset(15)
+assert.match(elements.cards.innerHTML,/20 min/)
+elements.scope.value='Finance'
+elements.scope.onchange()
+elements.save.onclick()
+assert.ok(link.clicked)
+file.text().then(text=>{assert.match(text,/Supplier account change \| Review/);assert.doesNotMatch(text,/Invoice redirect/)})
+elements.mins.value='-5'
+elements.mins.oninput()
+assert.ok(elements.save.disabled)
+console.log('Control and export mocks passed')
+const optimize=Function(script.split("const $=")[0]+";return optimize")()
+for(let m=1;m<=60;m++){
+ let prev=21
+ for(let b=0;b<=5*m;b+=m){
+ const x=optimize(b,m)
+ assert.equal(x.left,[21,16,11,8,3,0][b/m])
+ assert.ok(x.minutes<=b&&x.left<=prev);prev=x.left
+ }
+}
+assert.equal(optimize(12,4).mode,14)
+assert.equal(optimize(20,4).mode,15)
+console.log('360 budget checks passed')
+for(const [hash,expected] of [['#v1-14-0-4-12','38%'],['#v1-99-0-4-12','62%']]){
+ let url
+ elements.scope.value='All agents'
+ Function('document','globalThis','history',script)(doc,{location:{hash,protocol:'https:'}},{replaceState(a,b,x){url=x}})
+ assert.ok(elements.cards.innerHTML.includes(expected))
+ if(expected==='38%')assert.equal(url,hash)
+}
+console.log('URL state and invalid input fallback passed')
