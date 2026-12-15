@@ -20,5 +20,8 @@ node test.cjs checks 32 rule sets across four scopes plus simulated export. Opti
 ## v0.3 — Review budget
 Set 12 team minutes and 4 minutes per case. Apply the suggested policy. Of 21 weighted points, 8 remain. Equal totals favor lower maximum unheld severity, then lower review time, then policy number. The recommendation always covers all teams. The filter only changes the report. On HTTPS copy the URL after editing to replay a configuration. The fragment encodes rule mask, team index, case minutes and budget.
 
-## Amplify
-The existing production app was created via ZIP. For v0.3 preview from the repository root with an authenticated Gen 3 CLI, verify the intended account using aws amplifygen3 app list and confirm the existing app using aws amplifygen3 app get --app agent-rehearsal. Then run aws amplifygen3 deploy --prebuilt public -e preview. Do not upload the repository as a hosting ZIP. See BUILD-EVIDENCE.md.
+## Amplify delivery
+
+Push changes to a feature branch for an AWS Amplify preview. Review the deployment and test the replay before merging. A push to `main` targets production.
+
+Amplify reads `amplify.jsonc` and runs `node test.cjs` before publishing only `public/`. The optional DOM suite runs separately. A failed test should stop the build. Check the commit and build logs in Amplify before sharing the URL. See [BUILD-EVIDENCE.md](BUILD-EVIDENCE.md) for the initial development record.
