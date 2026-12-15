@@ -1,1 +1,8 @@
-{"name":"agent-rehearsal"}
+{
+  "name": "agent-rehearsal",
+  "deploy": {
+    "install": "true",
+    "build": "node test.cjs",
+    "output_directory": "public"
+  }
+}
