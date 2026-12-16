@@ -3,8 +3,11 @@
 *{box-sizing:border-box}body{margin:0;background:#eff4f6;color:#10293b;font:15px/1.5 system-ui}header{background:#0b2435;color:white}main,nav{max-width:1370px;margin:auto;padding:22px 4%}nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#7eeed7}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1px}h2{font-size:20px}button,input,select{background:white;border:1px solid #becfd6;color:inherit;padding:9px;border-radius:8px;font:inherit;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#008573}button:disabled{opacity:.55;cursor:default}.primary{background:#06695e;color:white}section,article,details{background:white;padding:19px;border:1px solid #dae5e8;border-radius:15px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}label,small,summary{font-size:13px;font-weight:600}summary{cursor:pointer;font-size:17px}label input:not([type=checkbox]){width:100%;display:block;margin-top:5px}input[type=checkbox]{accent-color:#077261;width:19px;height:19px}article{margin:0;overflow-wrap:anywhere}article b{display:block;font-size:clamp(20px,2vw,29px);letter-spacing:-.7px}article:first-child{background:#103347;color:white}article:first-child b{color:#86f1d8}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px 6px;border-bottom:1px solid #dfe8eb;text-align:right}th{font-size:12px;color:#516779}td:first-child,th:first-child{text-align:left}td input{width:85px}td .name{width:145px}tr.chosen{background:#e2f8f2}#note,#status:not(:empty){padding:12px;background:#dff7f0;color:#125548;border-radius:9px;margin:12px 0}.warn,#note.warn{background:#ffefd9;color:#904013}meter{width:100%;display:block}#report{display:none}details p,section p{font-size:14px;color:#476174;margin-top:10px}button,select{margin:3px 0}input:invalid{outline:2px solid #bd4438}footer{padding:24px 0}#title{font-size:19px;font-weight:bold;width:320px}#status{overflow-wrap:anywhere}#events td{padding:6px 3px}
 @media(max-width:650px){section,article{padding:12px}.grid{grid-template-columns:1fr 1fr}td{min-width:76px}#events td:first-child{min-width:132px}button{font-size:14px}}
 @media print{@page{size:A4 landscape;margin:12mm}body{background:white;font-size:11px}header,.hide,details,button,#status,#editor,footer{display:none!important}#report{display:block}main{padding:0}section,article{padding:8px;break-inside:avoid}article:first-child,article:first-child b{color:#10293b}article b{font-size:17px}td,th{font-size:11px;padding:5px}tr{break-inside:avoid}.scroll{overflow:visible}.grid{grid-template-columns:repeat(4,1fr)}}
+html{scroll-behavior:smooth}.subnav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.subnav a{font-size:14px;background:#d7eae8;color:#0c574f;padding:7px 15px;border-radius:20px;text-decoration:none}.split,#delta{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}#delta{grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0}.line{background:#193c52;height:9px;margin:5px 0;border-radius:5px}.teal,.hist div{background:#058274}.hist{display:flex;align-items:end;height:145px;gap:3px;border-bottom:1px solid #889eab}.hist div{flex:1;border-radius:4px 4px 0 0}.hist div:hover{background:#eb8940}#matrix{display:grid;grid-template-columns:1.55fr repeat(4,1fr);align-items:center;gap:4px;margin:14px 0}#matrix small{font-size:11px;text-align:center}#matrix button{padding:10px 0;border:0}#questions label{display:grid;grid-template-columns:1fr 3fr 1fr;align-items:center;gap:8px;border-top:1px solid #ddd;padding:7px 0}#nextSteps,#focusRisk{padding:12px;background:#edf6f6;border-radius:8px;font-size:14px;overflow-wrap:anywhere}#slider{accent-color:#08786b}.split section{margin-top:0}#metrics{grid-template-columns:repeat(4,minmax(0,1fr))}#metrics article:last-child{grid-column:span 2;background:#fff2df}#metrics article b{font-size:clamp(18px,2vw,27px)}#editor input.name{width:128px}
+@media(max-width:800px){.split,#delta,#questions label{grid-template-columns:1fr}#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#matrix{gap:2px}#matrix small{font-size:10px}}
+@media print{.subnav{display:none}.split{break-inside:avoid}#matrix button{display:block}*{print-color-adjust:exact}#govern{break-before:page}#report{overflow-wrap:anywhere}}
 </style>
-<header><nav><strong>◈　Agent Rehearsal　 /　 Enterprise 1.0</strong><a href="./index.html">Workday replay →</a></nav></header>
+<header><nav><strong>◈　Agent Rehearsal　 /　 Enterprise 1.1</strong><a href="./index.html">Workday replay →</a></nav></header>
 <main><div class="flex"><h1>Review capacity &amp; cost</h1><div class="hide"><button id="save">Save locally</button> <button id="print" class="primary">Executive report · PDF</button></div></div>
 <p>Choose which actions need a reviewer. See the annual cost and the risk left unattended.</p>
 <div id="status" role="status"></div>
@@ -15,9 +18,22 @@
 <section><div class="flex"><h2>Policy comparison</h2><button type="button" id="apply" class="primary">Apply recommendation</button></div><div id="note" role="status"></div>
 <div class="scroll"><table><thead><tr><th>Policy</th><th>Reviews/day</th><th>Hours/day</th><th>FTE</th><th>Annual review</th><th>Residual points</th><th>Annual exposure</th><th>Budget</th></tr></thead><tbody id="compare"></tbody></table></div>
 <p id="decision"></p><p>All policies preserve required reviews. The optimizer minimizes unreviewed severity points, then review time, within the daily hour limit. Each event type is reviewed in full or left to automation.</p></section>
+<div class="hide subnav"><a href="#lab">What if</a><a href="#riskmap">Risk map</a><a href="#simulate">Loss simulation</a><a href="#govern">Governance</a><a href="#editor">Edit events</a></div>
+<section id="lab"><div class="flex"><h2>What if we change the plan?</h2><div class="hide"><button type="button" id="pin">Pin current baseline</button> <button type="button" id="undoPlan">Restore baseline</button></div></div><p id="baseline"></p>
+<div class="hide"><label>Daily review budget <input type="range" min="0" max="200" step="0.1" id="slider"></label><strong id="budgetLabel"></strong></div>
+<div id="delta"></div><small>Baseline stays fixed during this visit. Change inputs or apply a recommendation to compare. Bars use a separate scale per metric.</small></section>
+<div class="split">
+<section id="riskmap"><h2>Risk by action</h2><p>Loss per incident × probability per action. Select a cell to inspect the events.</p><label class="hide"><input id="include" type="checkbox"> Include reviewed actions</label><div id="matrix"></div><div id="focusRisk" role="status"></div></section>
+<section id="simulate"><div class="flex"><h2>Annual loss distribution</h2><button type="button" id="run" class="primary">Run 10,000 years</button></div><p>Unreviewed events only. Independent occurrences, fixed loss per incident and unchanged annual volume. Simulated percentiles are estimates.</p><div id="simulation" aria-live="polite"></div><small>Fixed seed for repeatability. Normal approximation when both expected successes and failures reach 40. Excludes review payroll and correlated shocks.</small></section>
+</div>
+<section id="govern"><div class="flex"><h2>AI governance readiness</h2><strong id="score"></strong></div><p>Six workshop prompts aligned to SAGS themes. This is a self-assessment, not a formal SAGS score or compliance certification.</p><div id="questions"></div><div id="nextSteps"></div></section>
 <section id="editor"><div class="flex"><h2>Scenario builder</h2><button type="button" id="add">+ Add event</button></div>
 <p>Use fictional labels. Required locks review on. Probability refers to loss per automated action. Loss is the cost of one incident.</p><div class="scroll"><table id="events"><thead><tr><th>Agent</th><th>Action</th><th>Daily count</th><th>Severity<br>0–10</th><th>Min/case</th><th>Loss €</th><th>Chance %</th><th>Required</th><th>Review</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section></form>
 <div id="report"></div>
+<details id="team" hidden><summary>Team workspace</summary>
+<p>Snapshots are visible to all members. Only editors can append versions. Use fictional data. Local saves and links are separate from sign-out.</p>
+<div id="signinBox"><label>Work email<input type="email" autocomplete="username" id="email"></label><label>Password<input type="password" id="pass" autocomplete="current-password"></label><button id="login">Sign in</button></div>
+<div id="shared" hidden><select id="teams" aria-label="Workspace"></select><button id="reloadPlans">Refresh</button><button id="logout">Sign out</button><br><select id="versions" aria-label="Version"></select><button id="openPlan" disabled>Load snapshot</button><button id="pushPlan" disabled>Share new version</button></div><p id="teamMessage" role="status"></p></details>
 <details><summary>Save, restore &amp; share</summary><p>Local saves stay in this browser in plain text. Use synthetic data only. Copy link includes the entire scenario in the URL fragment. Anyone with it can read it.</p>
 <select id="saved" aria-label="Saved scenarios"></select> <button id="restore">Restore</button> <button id="copy">Copy scenario link</button> <button id="json">Download JSON</button> <label>Import JSON <input type="file" id="file" accept=".json"></label>
 <h2 style="margin-top:22px">Private AWS storage</h2><p>Optional. Use a short-lived, pre-signed Amazon S3 URL for one private object. Generate a new passphrase for each snapshot and deliver it separately from the GET link. No AWS credentials are needed here. Keep the passphrase to restore the file.</p>
@@ -51,7 +67,7 @@ const fields=[['volume','Actions / day',1,10000000,1],['rate','Hourly cost (€)
 const inside=(x,min,max,step=1)=>Number.isFinite(x)&&x>=min&&x<=max&&Math.abs(x/step-Math.round(x/step))<1e-5
 const labelOK=(v,n)=>typeof v==='string'&&v.trim()&&v.length<=n
 function validate(s){
- if(!s||!labelOK(s.title,54)||!Array.isArray(s.rows)||!s.rows.length||s.rows.length>14||!fields.slice(1).every(([k,l,...b])=>inside(s[k],...b))||!s.rows.every(r=>Array.isArray(r)&&r.length===9&&labelOK(r[0],36)&&labelOK(r[1],54)&&limits.every(([a,b],i)=>inside(r[i+2],a,b,i===4?.0001:1))&&[0,1].includes(r[7])&&[0,1].includes(r[8]))||s.rows.reduce((a,r)=>a+r[2],0)>1e7)throw Error('Check labels, amounts and daily counts. Use 1–14 rows and up to 10 million actions.')
+ if(!s||s.answers!==undefined&&(!Array.isArray(s.answers)||s.answers.length!==6||!s.answers.every(x=>inside(x,0,4)))||!labelOK(s.title,54)||!Array.isArray(s.rows)||!s.rows.length||s.rows.length>14||!fields.slice(1).every(([k,l,...b])=>inside(s[k],...b))||!s.rows.every(r=>Array.isArray(r)&&r.length===9&&labelOK(r[0],36)&&labelOK(r[1],54)&&limits.every(([a,b],i)=>inside(r[i+2],a,b,i===4?.0001:1))&&[0,1].includes(r[7])&&[0,1].includes(r[8]))||s.rows.reduce((a,r)=>a+r[2],0)>1e7)throw Error('Check labels, amounts and daily counts. Use 1–14 rows and up to 10 million actions.')
  return s
 }
 function scaleRows(rows,n){
@@ -73,6 +89,7 @@ el('inputs').innerHTML=fields.map(([id,l,min,max,step])=>`<label>${l}<input id="
 const notify=m=>el('status').textContent=m
 function show(data){
  const s=validate(data)
+ prompts.forEach((_,i)=>el('q'+i).value=s.answers?.[i]||0)
  el('title').value=s.title
  fields.slice(1).forEach(([k])=>el(k).value=s[k])
  el('rows').innerHTML=s.rows.map((r,i)=>'<tr>'+r.map((v,j)=>{
@@ -88,7 +105,7 @@ function read(){
  if(xs[7].checked)xs[8].checked=true
  return Array.from(xs,(x,j)=>j<2?x.value:j<7?x.valueAsNumber:+x.checked)
  })
- return validate({title:el('title').value,rows,...Object.fromEntries(fields.slice(1).map(([k])=>[k,el(k).valueAsNumber]))})
+ return validate({answers:prompts.map((_,i)=>+el('q'+i).value),title:el('title').value,rows,...Object.fromEntries(fields.slice(1).map(([k])=>[k,el(k).valueAsNumber]))})
 }
 function refresh(){
  notify('')
@@ -96,7 +113,7 @@ function refresh(){
  try{
  state=read()
  const {base,current:c,best,all,total,pts}=compute(state)
- solution=best
+ solution=best;insights(state,c,all)
  el('volume').value=total
  el('add').disabled=state.rows.length>=14
  el('metrics').innerHTML=[['Residual risk',pct(c.left,pts),num(c.left)+' / '+num(pts)+' weighted points'],['Annual review cost',eur(c.cost),num(c.min/60)+' hours per day'],['Review capacity',num(c.fte)+' FTE',num(c.reviews)+' cases per day'],['Automation',pct(total-c.reviews,total),num(total-c.reviews)+' automatic actions'],['Required coverage',base.reviews?'100%':'None set',num(base.reviews)+' required cases/day'],['Capacity released',eur(all.cost-c.cost),'Annual equivalent vs. review all'],['Annual exposure',eur(c.loss),'Modeled unreviewed loss']].map(([l,v,d])=>'<article><small>'+l+'</small><b>'+v+'</b><small>'+d+'</small></article>').join('')
@@ -105,12 +122,12 @@ function refresh(){
  el('note').textContent=best?(c.fit?'':'Current policy exceeds the budget. ')+(best.mask===c.mask?'Recommended policy active. ':'Recommended reviews · ')+ (state.rows.filter((r,i)=>best.mask&1<<i).map(r=>r[1]).join(' • ')||'No holds')+' · '+num(best.min/60)+' h/day.':'Mandatory reviews need '+num(base.min/60)+' h/day. Short by '+num(base.min/60-state.budget)+' h/day. Required checks stay on.'
  el('decision').textContent='Largest unreviewed risk by daily points: '+(state.rows.filter(r=>!r[8]&&r[3]).sort((a,b)=>b[2]*b[3]-a[2]*a[3])[0]?.[1]||'None')
  el('apply').disabled=!best||best.mask===c.mask
- }catch(e){el('metrics').textContent='';el('compare').textContent='';el('decision').textContent='';el('note').textContent=e.message;el('apply').disabled=true}
+ }catch(e){state=null;for(const id of ['simulation','delta','matrix','focusRisk','score','nextSteps'])el(id).textContent='';el('metrics').textContent='';el('compare').textContent='';el('decision').textContent='';el('note').textContent=e.message;el('apply').disabled=true}
 }
 function valid(){if(!state)throw Error('Correct the highlighted scenario before continuing.');return state}
 function action(id,fn){el(id).onclick=async()=>{try{await fn()}catch(e){notify(e.message);if(['put','get','key'].includes(id))el('cloud').textContent=e.message}}}
 function example(i){show({title:el('template').options[i].text+' · Review plan',rate:35,days:250,hours:8,budget:[100,30,18,30][i],rows:templates[i]})}
-el('settings').oninput=e=>{if(e.target.id!=='volume')refresh()}
+el('settings').oninput=e=>{if(!['volume','include'].includes(e.target.id))refresh();else if(e.target.id==='include'&&state)mapRisk(state)}
 el('volume').onchange=()=>{try{let n=el('volume').valueAsNumber;if(!inside(n,1,1e7))throw Error('Enter a whole daily count from 1 to 10 million.');let s=read();scaleRows(s.rows,n);show(s)}catch(e){refresh();notify(e.message)}}
 action('load',()=>example(el('template').selectedIndex))
 action('apply',()=>{let s=valid();if(solution)show({...s,rows:s.rows.map((r,i)=>[...r.slice(0,8),+(!!(solution.mask&1<<i))])})})
@@ -151,7 +168,151 @@ for(const method of ['put','get'])action(method,async()=>{
  el('url').value='';el('secret').value='';el('cloud').textContent=body?'Encrypted snapshot uploaded. Share a signed GET URL separately.':'Snapshot restored.'
  }catch{throw Error('Check the passphrase, link expiry, method and S3 CORS settings.')}
 })
+function simulateYears(s,n=10000,seed=74219){
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed+.5)/4294967296}
+ function count(N,p){
+  if(p===0)return 0
+  if(p>.5)return N-count(N,1-p)
+  if(N*p<40){
+   const log=Math.log1p(-p)
+   let pos=0,k=0
+   while((pos+=1+Math.floor(Math.log(rand())/log))<=N)k++
+   return k
+  }
+  const z=Math.sqrt(-2*Math.log(rand()))*Math.cos(2*Math.PI*rand())
+  return Math.min(N,Math.max(0,Math.round(N*p+Math.sqrt(N*p*(1-p))*z)))
+ }
+ const rows=s.rows.filter(r=>!r[7]&&!r[8]&&r[5]&&r[6])
+ const values=Array.from({length:n},()=>rows.reduce((v,r)=>v+r[5]*count(r[2]*s.days,r[6]/100),0)).sort((a,b)=>a-b)
+ const at=q=>values[Math.ceil(q*n)-1]
+ return {values,mean:values.reduce((a,b)=>a+b)/n,p50:at(.5),p95:at(.95),p99:at(.99)}
+}
+const prompts=[
+ ['Ownership',20,'Who can approve a change to an agent’s mandate?','Name an accountable owner and record approval limits.'],
+ ['Access',20,'How are agent permissions reviewed?','Assign separate identities and review permissions quarterly.'],
+ ['Data',25,'How do you control sensitive exports?','Define restricted data and test recipient checks.'],
+ ['Operations',15,'How do you detect and stop unsafe actions?','Rehearse escalation and test the stop procedure.'],
+ ['FinOps',10,'How do you track cost and business value?','Set a review budget and track actual time and losses.'],
+ ['People',10,'How are reviewers trained?','Run a scenario exercise and record reviewer decisions.']]
+const levels=['Unanswered','Absent','Informal','Documented','Tested']
+let baselinePlan,selectedCell=null
+el('questions').innerHTML=prompts.map(([l,w,q],i)=>'<label><b>'+l+' · '+w+'%</b><span>'+q+'</span><select id="q'+i+'" aria-label="'+l+' readiness">'+levels.map((x,j)=>'<option value="'+j+'">'+x+'</option>').join('')+'</select></label>').join('')
+function readiness(s){
+ const a=s.answers,done=a.filter(Boolean).length
+ const score=a.reduce((n,x,i)=>n+Math.max(0,x-1)*prompts[i][1]/3,0)
+ el('score').textContent=done===6?Math.round(score)+' / 100':done+' of 6 answered'
+ const gaps=prompts.map(([l,w,q,t],i)=>({l,t,v:w*(4-a[i]),x:a[i]})).filter(g=>g.x&&g.x<4).sort((a,b)=>b.v-a.v)
+ el('nextSteps').textContent=gaps.length?'Priority action · '+gaps[0].t:done===6?'Retain evidence and schedule a retest.':'Answer all six prompts to calculate readiness.'
+}
+function mapRisk(s){
+ const bins=Array.from({length:16},()=>[])
+ s.rows.forEach(r=>{
+ if(r[8]&&!el('include').checked)return
+ const x=+(r[6]>=.01)+(r[6]>=.1)+(r[6]>=1),y=+(r[5]>=100)+(r[5]>=1000)+(r[5]>=10000)
+ bins[4*y+x].push(r)
+ })
+ const labels=['< €100','€100–999','€1k–9,999','€10k+'],chance=['<0.01%','0.01–<0.1%','0.1–<1%','≥1%']
+ let out=''
+ for(let y=3;y>=0;y--){
+ out+='<small>'+labels[y]+'</small>'
+ for(let x=0;x<4;x++){
+ let i=y*4+x,b=bins[i]
+ out+='<button type="button" aria-label="'+esc(labels[y]+' / '+chance[x]+' / '+b.length+' event types')+'" data-cell="'+i+'" style="background:'+(b.length?['#c2f0e2','#a1e1ce','#f6e5ae','#ffd697','#ffbe98','#ffafa7','#ff9186'][x+y]:'#edf3f5')+'" '+(b.length?'':'disabled')+'>'+ (b.length||'–')+'</button>'
+ }}
+ el('matrix').innerHTML=out+'<span></span>'+chance.map(x=>'<small>'+x+'</small>').join('')
+ const group=bins[selectedCell]||[]
+ el('focusRisk').textContent=group.length?group.map(r=>r[0]+' / '+r[1]+' · '+num(r[2])+' per day · '+(r[8]?'reviewed':eur(r[2]*r[5]*r[6]*s.days/100)+' annual exposure')).join(' • '):bins.flat().length+' event types shown. Color indicates severity band, not total loss.'
+}
+function comparePlan(s,c,all){
+ if(!baselinePlan)baselinePlan=structuredClone(s)
+ const b=compute(baselinePlan).current
+ el('baseline').textContent='Baseline · '+baselinePlan.title+' · '+num(baselinePlan.budget)+' h/day. Navy = baseline. Teal = current.'
+ el('slider').max=Math.max(1,s.budget,Math.ceil(all.min/60))
+ el('slider').value=s.budget
+ el('budgetLabel').textContent=num(s.budget)+' h/day · Apply recommendation above to change reviews.'
+ el('delta').innerHTML=[['Annual review cost',b.cost,c.cost,eur],['Annual exposure',b.loss,c.loss,eur],['Review FTE',b.fte,c.fte,num]].map(([l,x,y,f])=>{
+ const max=Math.max(x,y,1)
+ return '<div><b>'+l+'</b><p>'+f(x)+' → '+f(y)+'</p><div class="line" style="width:'+100*x/max+'%"></div><div class="line teal" style="width:'+100*y/max+'%"></div><small>Change '+(y>x?'+':'')+f(y-x)+'</small></div>'
+ }).join('')
+}
+function insights(s,c,all){
+ comparePlan(s,c,all);mapRisk(s);readiness(s)
+ el('simulation').textContent='Expected annual loss · '+eur(c.loss)+'. Run the model to estimate the range.'
+}
+el('slider').oninput=()=>{el('budget').value=el('slider').value}
+el('matrix').onclick=e=>{if(state&&e.target.dataset.cell!==undefined){selectedCell=+e.target.dataset.cell;mapRisk(state)}}
+action('pin',()=>{baselinePlan=structuredClone(valid());refresh()})
+action('undoPlan',()=>{if(baselinePlan)show(baselinePlan)})
+action('run',()=>{
+ const s=valid(),{values,mean,p50,p95,p99}=simulateYears(s)
+ const lo=values[0],hi=values.at(-1),bins=Array(20).fill(0)
+ for(const v of values)bins[Math.min(19,Math.floor(20*(v-lo)/(hi-lo||1)))]++
+ const width=(hi-lo)/20
+ el('simulation').innerHTML='<div class="hist">'+bins.map((x,i)=>'<div title="'+eur(lo+width*i)+' to '+eur(lo+width*(i+1))+' · '+x+' trials" style="height:'+100*x/Math.max(...bins)+'%"></div>').join('')+'</div><div class="flex"><small>'+eur(lo)+'</small><small>'+eur(hi)+'</small></div><p>Mean '+eur(mean)+' · Median '+eur(p50)+'</p><b>P95 '+eur(p95)+'　 P99 '+eur(p99)+'</b><p>95% of simulated years had losses at or below '+eur(p95)+'.</p>'
+})
+
 example(0)
 try{list()}catch{notify('Local storage unavailable. Use JSON export.')}
 if(location.hash.startsWith('#plan=')){try{if(location.hash.length>32000)throw Error();show(JSON.parse(text.decode(decode(location.hash.slice(6)))));history.replaceState(null,'',location.pathname)}catch{notify('Could not open shared plan. Check the link.')}}
+const workspaceConfig={endpoint:'',publishableKey:''}
+if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
+ const cfg=workspaceConfig
+ if(new URL(cfg.endpoint).protocol!=='https:')throw Error('HTTPS required')
+ el('team').hidden=false
+ let members=[],plans=[],session=0
+ const logTeam=t=>el('teamMessage').textContent=t
+ async function request(path,data,token){
+ const headers={apikey:cfg.publishableKey}
+ if(token)headers.Authorization='Bearer '+token
+ if(data)headers['Content-Type']='application/json'
+ if(path==='/rest/ar_plans')headers.Prefer='return=representation'
+ const res=await fetch(cfg.endpoint+path,{method:data?'POST':'GET',headers,credentials:token?'omit':'include',body:data?JSON.stringify(data):undefined,redirect:'error',cache:'no-store'})
+ if(!res.ok)throw Error('Workspace request failed. Check your session and permissions.')
+ return res.status===204?null:res.json()
+ }
+ async function api(path,data){
+ const {token}=await request('/auth/token')
+ if(!token)throw Error('Sign in again.')
+ return request('/rest/'+path,data,token)
+ }
+ function clearTeam(){
+ session++;plans=[];members=[];el('teams').innerHTML='';el('versions').innerHTML=''
+ el('shared').hidden=true;el('signinBox').hidden=false;el('pass').value=''
+ }
+ async function versions(){
+ const id=++session
+ const m=members[el('teams').selectedIndex]
+ plans=[];el('versions').innerHTML='';el('pushPlan').disabled=true;el('openPlan').disabled=true
+ if(!m)return
+ const result=await api('ar_plans?select=id,created_at,plan&workspace=eq.'+encodeURIComponent(m.workspace)+'&order=created_at.desc&limit=50')
+ if(session!==id)return
+ plans=result
+ el('versions').innerHTML=plans.map(x=>'<option>'+esc(x.created_at+' · '+x.plan.title)+'</option>').join('')
+ el('pushPlan').disabled=m.access_level!=='editor';el('openPlan').disabled=!plans.length
+ logTeam(plans.length+' snapshots available. Latest 50 shown.')
+ }
+ function teamAction(id,fn){el(id).onclick=async()=>{
+ try{logTeam('Working…');await fn()}catch(e){logTeam('Could not complete the request. Check access and session status.')}
+ }}
+ teamAction('login',async()=>{
+ const password=el('pass').value;clearTeam()
+ await request('/auth/sign-in/email',{email:el('email').value,password})
+ el('signinBox').hidden=true;el('shared').hidden=false
+ members=await api('ar_members?select=workspace,access_level')
+ el('teams').innerHTML=members.map(m=>'<option>'+esc(m.workspace+' · '+m.access_level)+'</option>').join('')
+ if(!members.length)return logTeam('No workspace membership. Contact the administrator.')
+ await versions()
+ })
+ teamAction('reloadPlans',versions)
+ el('teams').onchange=el('reloadPlans').onclick
+ teamAction('pushPlan',async()=>{
+ const m=members[el('teams').selectedIndex]
+ if(m?.access_level!=='editor')throw Error()
+ const result=await api('ar_plans',{workspace:m.workspace,plan:valid()})
+ if(!result?.length)throw Error()
+ await versions()
+ })
+ teamAction('openPlan',()=>{show(plans[el('versions').selectedIndex].plan);logTeam('Snapshot loaded.')})
+ teamAction('logout',async()=>{clearTeam();example(0);baselinePlan=structuredClone(state);refresh();await request('/auth/sign-out',{});logTeam('Signed out.')})
+}
 </script></html>
