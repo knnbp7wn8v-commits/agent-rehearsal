@@ -90,3 +90,14 @@ async function enterpriseTests(){
  console.log('Enterprise scenarios, capacity, exposure, scaling and encrypted round trip passed')
 }
 enterpriseTests().catch(e=>{console.error(e);process.exitCode=1})
+const riskCode=require('fs').readFileSync('public/enterprise.html','utf8').split('function simulateYears')[1].split('const prompts')[0]
+const years=Function('return function simulateYears'+riskCode)()
+const plan={days:250,rows:[['a','b',100,1,1,1000,0.1,0,0]]}
+const sim=years(plan)
+assert.deepEqual(sim,years(plan))
+assert(Math.abs(sim.mean-25000)<250&&sim.p95>=sim.p50&&sim.p99>=sim.p95)
+plan.rows[0][6]=100
+assert.equal(years(plan).mean,25000000)
+plan.rows[0][7]=1
+assert.equal(years(plan).p99,0)
+console.log('Monte Carlo distribution, repeatability and boundary checks passed')
