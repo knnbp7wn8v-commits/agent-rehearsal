@@ -1,5 +1,5 @@
 # Agent Rehearsal
-Commercial Potential · [Live demo](https://agent-rehearsal.amplify.app/) · v0.5 source
+Commercial Potential · [Live demo](https://agent-rehearsal.amplify.app/) · v1.0 source
 
 How much human review does an AI support team need? Compare approval policies on twelve fictional actions across Support, Finance and People. The simulator runs entirely in the browser. No real messages, payments or AI calls.
 
@@ -27,3 +27,16 @@ The existing production app was created via ZIP. For v0.3 preview from the repos
 Select Required beside any rule. Presets and recommendations preserve required checks. Unchecking Required leaves the ordinary rule selected until you change it. Reset clears requirements. The unrestricted chart remains a reference baseline. Mandatory review time is team-wide even when viewing one team. A case is counted once even if multiple rules match.
 
 Try requiring supplier bank changes and attachments to unverified recipients. At four minutes each, these three reviews need 12 minutes. An eight-minute budget shows a four-minute gap and disables Apply. Raise the budget to 16 minutes and apply the suggestion to add employee records. Export includes requirements and team-wide mandatory time. HTTPS links preserve requirements in v2 fragments and accept previous v1 links. These controls simulate policy decisions and do not enforce permissions outside the demo.
+
+## Enterprise v1.0
+Open [Enterprise](https://agent-rehearsal.amplify.app/enterprise.html) or serve public/ over localhost. Choose a template, change daily counts, required reviews, time, loss and likelihood. Loading another template replaces the active form. Save locally first. The print button opens the system print dialog with a dedicated executive report. Choose Save as PDF. No PDF service receives data.
+
+For each of up to 14 event types the optimizer considers reviewing every instance or none. It enumerates up to 16,384 policies and minimizes residual daily count × severity subject to mandatory reviews and a daily hours limit. Ties favor fewer minutes then lower mask. A reviewed item contributes zero unreviewed exposure by definition. Review quality, legal compliance and actual loss prevention are outside this model. Estimates are fictional. Scaling rounds proportional counts with a one-event floor. FTE is review hours divided by productive hours per reviewer per day.
+
+## Optional private AWS snapshots
+Local storage, JSON and #plan links require no backend. Only use synthetic data. Browser history and copied links can expose all fields. For private sharing, snapshots.yaml creates a separate S3 bucket with public access blocked and a 30-day expiration rule. S3 charges can apply independently of Amplify Basic. The stack is optional and is never deployed by the web build.
+
+1. Deploy snapshots.yaml with CloudFormation in Stockholm. The Bucket output is the bucket name. Restrict operator access to s3:PutObject and s3:GetObject on that bucket's snapshots/* objects.
+2. With boto3 installed and an authenticated AWS profile, run python3 snapshot-links.py BUCKET in a private terminal. Keep the UUID. Never paste the PUT URL into messages. It permits replacing that one object until expiration.
+3. On the production enterprise page generate a passphrase, store it securely, paste the PUT link, and upload. The browser encrypts JSON with AES-256-GCM and a fresh IV and salt using PBKDF2-SHA256 at 600,000 iterations. Send the GET URL and passphrase over separate channels. A recipient can restore from the same page. Renew read access with python3 snapshot-links.py BUCKET --read UUID. A link expires with the signing session if earlier.
+4. Verify with a fictional fixture, including wrong-key rejection. Removing the stack retains the bucket. Empty and delete separately when appropriate.

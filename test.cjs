@@ -66,3 +66,27 @@ assert.match(elements.advice.textContent,/Short by 1 min/)
 elements.reset.onclick()
 assert.equal(elements.r2.disabled,false)
 console.log('1,568 mandatory budget checks, sharing and reset passed')
+
+async function enterpriseTests(){
+ const source=require('fs').readFileSync('public/enterprise.html','utf8').split('<script>')[1].split('</script>')[0]
+ new Function(source)
+ const api=Function('crypto',source.split('const el=id')[0]+source.slice(source.indexOf('const encode='),source.indexOf("action('copy'"))+source.slice(source.indexOf('async function cryptKey'),source.indexOf("action('key'"))+';return {compute,validate,scaleRows,templates,seal,unseal,s3url}')(require('node:crypto').webcrypto)
+ const sample={title:'Test',rows:api.templates[0],rate:35,days:250,hours:8,budget:100}
+ for(const rows of api.templates)for(const budget of [0,1,18,30,100,10000]){
+ const s=api.validate({...sample,rows,budget}),v=api.compute(s)
+ assert.equal(!!v.best,v.base.fit)
+ if(v.best){assert.equal(v.best.mask&v.base.mask,v.base.mask);assert(v.best.min<=budget*60);assert(v.best.left<=v.base.left)}
+ assert.equal(v.all.loss,0);assert.equal(v.all.left,0)
+ }
+ const v=api.compute(sample)
+ assert.equal(v.total,10000);assert.equal(v.current.min,6000);assert.equal(v.current.cost,875000);assert.equal(v.current.fte,12.5);assert.equal(v.current.loss,(300*5000*0.0015+1500*250*0.002)*250)
+ for(const n of [5,6,9,10000,10000000]){let rows=structuredClone(sample.rows);api.scaleRows(rows,n);assert.equal(rows.reduce((a,r)=>a+r[2],0),n);assert(rows.every(r=>r[2]>0))}
+ for(const patch of [{rows:[]},{hours:0},{days:500},{budget:-1},{rows:Array(15).fill(sample.rows[0])}])assert.throws(()=>api.validate({...sample,...patch}))
+ const pw='temporary-test-only-123'
+ const b=await api.seal(sample,pw)
+ assert(!b.includes('Support'));assert.deepEqual(await api.unseal(b,pw),sample)
+ await assert.rejects(api.unseal(b,pw+'!'))
+ assert.throws(()=>api.s3url('https://example.com?X-Amz-Signature=x'))
+ console.log('Enterprise scenarios, capacity, exposure, scaling and encrypted round trip passed')
+}
+enterpriseTests().catch(e=>{console.error(e);process.exitCode=1})
