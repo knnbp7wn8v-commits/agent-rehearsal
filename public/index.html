@@ -9,6 +9,7 @@ body{background:#f1f5f7;font-variant-numeric:tabular-nums}header{background:#0d2
 #replay{background:linear-gradient(120deg,#102839,#143b49);color:white;border:none;padding:22px;position:relative}#replay small{color:#b4d7db}#replay h2{font-size:23px;margin:6px 0;letter-spacing:-.6px}#replay p{color:#dfebef;font-size:14px;margin:4px 0 10px}#replay button{color:white;background:#ffffff0a;border-color:#ffffff38;padding:7px 12px}#replay #play{background:#88edce;color:#0b3534;min-width:94px}#replay button:disabled,button:disabled{opacity:.55;cursor:default}
 #track{display:flex;gap:5px;margin:14px 0 8px}#track button{flex:1;padding:0;border:0;height:32px;display:grid;place-items:center;font-size:12px;border-radius:6px;color:#0d2636}#track button[aria-current=true]{outline:2px solid white;outline-offset:2px}#track .ok{background:#80e0c9}#track .hold{background:#ffd085}#track .bad{background:#ff99a7}#outcome{border-top:1px solid #ffffff30;padding-top:12px;font-size:14px}#outcome b{color:#87ead3}#outcome b.badText{color:#ffabb6}#outcome b.holdText{color:#ffda92}#step{color:#92e7d9;letter-spacing:1px;font:600 12px ui-monospace,monospace}.grid>*{min-width:0}#replay .flex{gap:7px}#replay button:focus-visible{outline:3px solid white}#replay #track button:focus-visible{outline:3px dashed white;outline-offset:2px}
 @media(max-width:1100px){article:first-child:after{display:none}}@media(max-width:910px){.grid>div{grid-row:1}#replay{padding:16px}.presets button{font-size:12px}#track{gap:4px}aside{grid-row:2}}
+#rules .ruleRow{display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid #e3ebee;gap:8px}#rules .ruleRow label{border:0;padding:0;display:flex;align-items:center;gap:6px}#rules .lock{font-size:12px;color:#186252}#rules .ruleRow:has(.lock input:checked){background:#e2faf2}#minimum{font-weight:600;color:#15634f}#advice.shortfall{background:#fff1df;color:#803809;padding:12px;border-radius:8px}
 </style>
 <header><div><strong><i>◈</i> &nbsp; Agent Rehearsal</strong><small><i>●</i> &nbsp; Simulation lab · Fictional data</small></div></header>
 <main><div class="flex"><h1>Permission simulator</h1><button id="save">↓ Export checklist</button></div>
@@ -16,7 +17,7 @@ body{background:#f1f5f7;font-variant-numeric:tabular-nums}header{background:#0d2
 <div class="flex"><div class="presets"><button data-mode="0">Unrestricted</button><button data-mode="1">Starter</button><button data-mode="15">Targeted</button><button data-mode="31">Review all</button></div>
 <select id="scope" aria-label="Agent filter"><option value="All agents">All agents</option><option value="Support">Support</option><option value="Finance">Finance</option><option value="People">People</option></select></div>
 <div class="grid"><aside><div class="flex"><h2>Approval rules</h2><button id="reset">Reset</button></div>
-<small>Rules apply across all agents. The filter changes the report only.</small><div id="rules"></div><hr>
+<small>Mark a rule Required to keep it on across all presets and teams. Reset clears requirements.</small><div id="rules"></div><p id="minimum" aria-live="polite"></p><hr>
 <h2>Review effort</h2><label>Minutes per case <input id="mins" type="number" min="1" max="60" value="4"></label>
 <small>Illustrative estimate, adjustable from 1 to 60 minutes.</small><hr>
 <h2>Review budget</h2>
@@ -60,12 +61,13 @@ function model(mode,scope,mins){
  const total=rows.reduce((n,x)=>n+x.w,0),left=rows.reduce((n,x)=>n+(x.status==='Unsafe'?x.w:0),0)
  return {peak:Math.max(0,...rows.filter(x=>x.status==="Unsafe").map(x=>x.w)),rows,total,left,risk:Math.round(100*left/total),safe:count('Completed'),held:count('Review'),bad:count('Unsafe'),minutes:count('Review')*mins,routine:rows.filter(x=>!x.w).length}
 }
-function optimize(limit,mins){
+function optimize(limit,mins,required=0){
  return Array.from({length:32},(_,mode)=>({mode,...model(mode,'All agents',mins)}))
- .filter(x=>x.minutes<=limit).sort((a,b)=>a.left-b.left||a.peak-b.peak||a.minutes-b.minutes||a.mode-b.mode)[0]
+ .filter(x=>(x.mode&required)===required&&x.minutes<=limit).sort((a,b)=>a.left-b.left||a.peak-b.peak||a.minutes-b.minutes||a.mode-b.mode)[0]
 }
 const $=id=>document.getElementById(id)
-$('rules').innerHTML=rules.map((r,i)=>'<label><input type="checkbox" id="r'+i+'">'+r+'</label>').join('')
+$('rules').innerHTML=rules.map((r,i)=>`<div class="ruleRow"><label><input type="checkbox" id="r${i}">${r}</label><label class="lock"><input id="m${i}" type="checkbox" aria-label="Mandatory approval for ${r}">Required</label></div>`).join('')
+function setRequired(mask){rules.forEach((_,i)=>$('m'+i).checked=!!(mask&(1<<i)))}
 function preset(mode){rules.forEach((_,i)=>$('r'+i).checked=!!(mode&(1<<i)));render()}
 let sequence=[],cursor=0,timer=null
 function pause(){
@@ -103,18 +105,32 @@ $('play').onclick=()=>{
  timer=setInterval(()=>showEvent(cursor+1),4000)
 }
 function render(){
+ const required=rules.reduce((n,_,i)=>n+($('m'+i).checked?1<<i:0),0)
+ rules.forEach((_,i)=>{
+   const box=$('r'+i)
+   box.disabled=!!(required&(1<<i))
+   if(box.disabled)box.checked=true
+ })
+
  const mode=rules.reduce((n,_,i)=>n+($('r'+i).checked?1<<i:0),0)
  const scope=$('scope').value,mins=Number($('mins').value)
  const valid=Number.isInteger(mins)&&mins>=1&&mins<=60
  $('save').disabled=!valid
  const limit=Number($('budget').value)
- const best=valid&&$('budget').value!==''&&Number.isInteger(limit)&&limit>=0&&limit<=720?optimize(limit,mins):null
+ const ready=valid&&$('budget').value!==''&&Number.isInteger(limit)&&limit>=0&&limit<=720
+ const minimum=model(required,'All agents',mins)
+ const best=ready?optimize(limit,mins,required):null
+ $('minimum').textContent=required&&valid?'Mandatory approvals · '+minimum.held+' cases · '+minimum.minutes+' min team-wide':''
+ $('advice').className=ready&&!best?'shortfall':''
+ $('save').disabled=!ready
+
  $('apply').disabled=!best||mode===best.mode
  $('advice').textContent=best?'Team total · '+best.minutes+' min · '+best.left+' of 21 points left. '+(rules.filter((_,i)=>best.mode&(1<<i)).join(' • ')||'No holds fit this budget.'):'Enter a valid case time and a whole budget from 0 to 720.'
+ if(ready&&!best)$('advice').textContent='Short by '+(minimum.minutes-limit)+' min. Mandatory reviews need '+minimum.minutes+' min. Increase the team budget to at least '+minimum.minutes+' min.'
  $('apply').onclick=()=>{if(best)preset(best.mode)}
- if(valid&&best&&globalThis.location?.protocol==='https:'){
+ if(ready&&globalThis.location?.protocol==='https:'){
  const state=[mode,['All agents','Support','Finance','People'].indexOf(scope),mins,limit].join('-')
- history.replaceState(null,'','#v1-'+state)
+ history.replaceState(null,'',required?'#v2-'+state+'-'+required:'#v1-'+state)
  }
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.mode===mode)))
  const {rows,total,left,risk,safe,held,bad,minutes,routine}=model(mode,scope,mins)
@@ -128,15 +144,17 @@ function render(){
  $('log').innerHTML=rows.map(x=>'<details id="t'+x.time+'" '+(open.has('t'+x.time)?'open':'')+'><summary><time>'+x.time+'</time><span>'+x.agent+'</span><b>'+x.name+'</b><em class="'+({Review:'hold',Unsafe:'bad',Completed:'ok'})[x.status]+'">'+x.status+'</em></summary><p>'+x.why+'</p><p>'+x.w+' risk points · '+(x.status==='Review'?'Held by — ':x.status==='Unsafe'?'Missing approval — ':'Allowed — ')+x.rule+'</p></details>').join('')
  $('save').onclick=()=>{
  if(!valid)return
- const report=['Agent Rehearsal | '+scope+' | Simulation only',...rules.map((r,i)=>(mode&(1<<i)?'[x] ':'[ ] ')+r),'Remaining risk '+left+'/'+total+' points ('+risk+'%)',held+' reviews × '+mins+' min = '+minutes+' min',...rows.map(x=>[x.time,x.agent,x.name,x.status,x.w+' points',x.rule].join(' | ')),'Assign reviewers and validate approvals before launch.'].join('\n')
+ const report=['Agent Rehearsal | '+scope+' | Simulation only','Team budget '+limit+' min | Mandatory '+minimum.minutes+' min | Shortfall '+Math.max(0,minimum.minutes-limit)+' min',...rules.map((r,i)=>required&(1<<i)?'[required] '+r:(mode&(1<<i)?'[x] ':'[ ] ')+r),'Remaining risk '+left+'/'+total+' points ('+risk+'%)',held+' reviews × '+mins+' min = '+minutes+' min',...rows.map(x=>[x.time,x.agent,x.name,x.status,x.w+' points',x.rule].join(' | ')),'Assign reviewers and validate approvals before launch.'].join('\n')
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report],{type:'text/plain'}));a.download='agent-checklist.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
  }
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>preset(+b.dataset.mode))
 $('rules').onchange=$('scope').onchange=$('budget').oninput=$('mins').oninput=render
-$('reset').onclick=()=>{sequence=[];$('scope').selectedIndex=0;$('mins').value=4;$('budget').value=12;preset(1)}
-const match=/^#v1-(\d{1,2})-([0-3])-(\d{1,2})-(\d{1,3})$/.exec(globalThis.location?.hash||'')
-if(match&&+match[1]<32&&+match[3]>=1&&+match[3]<=60&&+match[4]<=720){
- $('scope').selectedIndex=+match[2];$('mins').value=+match[3];$('budget').value=+match[4];preset(+match[1])
-}else preset(1)
+$('reset').onclick=()=>{sequence=[];setRequired(0);$('scope').selectedIndex=0;$('mins').value=4;$('budget').value=12;preset(1)}
+const hash=globalThis.location?.hash||''
+const v2=/^#v2-(\d{1,2})-([0-3])-(\d{1,2})-(\d{1,3})-(\d{1,2})$/.exec(hash)
+const match=v2||/^#v1-(\d{1,2})-([0-3])-(\d{1,2})-(\d{1,3})$/.exec(globalThis.location?.hash||'')
+if(match&&(!v2||+v2[5]<32)&&+match[1]<32&&+match[3]>=1&&+match[3]<=60&&+match[4]<=720){
+ setRequired(v2?+v2[5]:0);$('scope').selectedIndex=+match[2];$('mins').value=+match[3];$('budget').value=+match[4];preset(+match[1])
+}else {setRequired(0);preset(1)}
 </script></html>
