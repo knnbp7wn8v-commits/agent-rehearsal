@@ -1,5 +1,5 @@
 # Agent Rehearsal
-Commercial Potential · [Live demo](https://agent-rehearsal.amplify.app/) · v0.4 source
+Commercial Potential · [Live demo](https://agent-rehearsal.amplify.app/) · v0.5 source
 
 How much human review does an AI support team need? Compare approval policies on twelve fictional actions across Support, Finance and People. The simulator runs entirely in the browser. No real messages, payments or AI calls.
 
@@ -22,3 +22,8 @@ Set 12 team minutes and 4 minutes per case. Apply the suggested policy. Of 21 we
 
 ## Amplify
 The existing production app was created via ZIP. For v0.3 preview from the repository root with an authenticated Gen 3 CLI, verify the intended account using aws amplifygen3 app list and confirm the existing app using aws amplifygen3 app get --app agent-rehearsal. Then run aws amplifygen3 deploy --prebuilt public -e preview. Do not upload the repository as a hosting ZIP. See BUILD-EVIDENCE.md.
+
+## v0.5 — Mandatory Approval Rules
+Select Required beside any rule. Presets and recommendations preserve required checks. Unchecking Required leaves the ordinary rule selected until you change it. Reset clears requirements. The unrestricted chart remains a reference baseline. Mandatory review time is team-wide even when viewing one team. A case is counted once even if multiple rules match.
+
+Try requiring supplier bank changes and attachments to unverified recipients. At four minutes each, these three reviews need 12 minutes. An eight-minute budget shows a four-minute gap and disables Apply. Raise the budget to 16 minutes and apply the suggestion to add employee records. Export includes requirements and team-wide mandatory time. HTTPS links preserve requirements in v2 fragments and accept previous v1 links. These controls simulate policy decisions and do not enforce permissions outside the demo.

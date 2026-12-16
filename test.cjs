@@ -50,3 +50,19 @@ for(const [hash,expected] of [['#v1-14-0-4-12','38%'],['#v1-99-0-4-12','62%']]){
  if(expected==='38%')assert.equal(url,hash)
 }
 console.log('URL state and invalid input fallback passed')
+for(let mask=0;mask<32;mask++){
+ const min=model(mask,'All agents',4).minutes
+ for(let b=0;b<=48;b++){
+  const result=optimize(b,4,mask)
+  assert.equal(!!result,b>=min)
+  if(result){assert.equal(result.mode&mask,mask);assert.ok(result.minutes<=b)}
+ }
+}
+let shared
+Function('document','globalThis','history',script)(doc,{location:{hash:'#v2-0-0-4-3-4',protocol:'https:'}},{replaceState(a,b,x){shared=x}})
+assert.equal(shared,'#v2-4-0-4-3-4')
+assert.ok(elements.r2.checked&&elements.r2.disabled&&elements.apply.disabled)
+assert.match(elements.advice.textContent,/Short by 1 min/)
+elements.reset.onclick()
+assert.equal(elements.r2.disabled,false)
+console.log('1,568 mandatory budget checks, sharing and reset passed')
