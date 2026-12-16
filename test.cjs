@@ -101,3 +101,21 @@ assert.equal(years(plan).mean,25000000)
 plan.rows[0][7]=1
 assert.equal(years(plan).p99,0)
 console.log('Monte Carlo distribution, repeatability and boundary checks passed')
+function test(html){
+ const js=html.split('<script>')[1].split('</script>')[0]
+ Function(js)
+ const {compute,templates,frontier}=Function(js.split('const el=id')[0]+js.slice(js.indexOf('function frontier'),js.indexOf('function tradeoffs'))+';return {compute,templates,frontier}')()
+ let n=0
+ for(const rows of templates)for(const budget of [0,20,40,80,1000])for(const goal of ['cost','total','risk','loss']){
+ const s={rows,budget,goal,hours:8,days:225,rate:35}
+ const {best,feasible,base}=compute(s)
+ const value=x=>goal==='cost'?x.cost:goal==='total'?x.loss+x.cost:goal==='loss'?x.loss:x.left
+ if(Boolean(best)!==base.fit||feasible.some(x=>!x.fit||(x.mask&base.mask)!==base.mask||value(x)<value(best)))throw Error('Policy')
+ const f=frontier(feasible)
+ if(f.some((x,i)=>i&&(x.cost<=f[i-1].cost||x.loss>=f[i-1].loss)))throw Error('Frontier')
+ if(goal==='risk'&&compute({...s,goal:undefined}).best?.mask!==best?.mask)throw Error('Legacy')
+ n++
+ }
+ return n
+}
+console.log(test(require('node:fs').readFileSync('public/enterprise.html','utf8')), 'objective and frontier cases passed')
