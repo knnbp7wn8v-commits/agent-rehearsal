@@ -1,8 +1,20 @@
 {
   "name": "agent-rehearsal",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
   "deploy": {
     "install": "true",
-    "build": "node test.cjs",
-    "output_directory": "public"
+    "build": "node test.cjs && node build.cjs",
+    "output_directory": "dist"
+  },
+  "backend": {
+    "auth": {
+      "appName": "agent-rehearsal",
+      "emailAndPassword": {
+        "enabled": true
+      }
+    }
   }
 }

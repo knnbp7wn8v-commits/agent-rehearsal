@@ -18,7 +18,7 @@ if (root) {
 }
 const config = JSON.parse(fs.readFileSync('amplify.jsonc','utf8'))
 assert.equal(config.name,'agent-rehearsal')
-assert.deepEqual(config.deploy,{install:'true', build:'node test.cjs',output_directory:'public'})
+assert.deepEqual(config.deploy,{install:'true', build:'node test.cjs && node build.cjs',output_directory:'dist'})
 assert(fs.lstatSync('public').isDirectory())
 assert.deepEqual(fs.readdirSync('public'),['enterprise-hu.html','enterprise.html','index-hu.html','index.html'])
 assert(fs.lstatSync('public/index.html').isFile())
