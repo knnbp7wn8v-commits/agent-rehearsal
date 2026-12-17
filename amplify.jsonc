@@ -13,7 +13,7 @@
     "auth": {
       "appName": "agent-rehearsal",
       "emailAndPassword": {
-        "enabled": true
+        "enabled": true, "disableSignUp": true, "minPasswordLength": 12
       }
     }
   }

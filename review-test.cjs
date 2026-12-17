@@ -8,7 +8,7 @@ async function run(){
  create function auth.uid() returns text language sql stable as $$ select current_setting('app.uid') $$;
  grant usage on schema auth to authenticated;`)
  const migrations=fs.readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort()
- assert.equal(migrations.length,3)
+ assert.equal(migrations.length,4)
  const apply=i=>exec('begin;\n'+fs.readFileSync('migrations/'+migrations[i],'utf8')+'\ncommit;')
  await apply(0)
  await apply(1)
@@ -16,6 +16,8 @@ async function run(){
  await exec(`insert into ar_members values ('${w}','a','editor'),('${w}','b','reviewer'),('${w}','c','viewer'),(gen_random_uuid(),'d','reviewer'); set role authenticated`)
  await exec("reset role")
  await apply(2)
+ await apply(3)
+ assert.equal((await db.query("select id from ar_organizations where name='Mestero'")).rows.length,1)
  await exec("set role authenticated")
  const user=id=>exec("set app.uid='"+id+"'")
  await user('a')
