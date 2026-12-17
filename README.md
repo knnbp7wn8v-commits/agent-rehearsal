@@ -55,3 +55,10 @@ Choose an objective within available capacity. The frontier compares payroll and
 Team review is disabled until a backend is configured. Editors append pending snapshots. Reviewers load a specific snapshot, enter a reason and confirm a single approval or rejection. Changes require a fresh version. A decision is a review record, not authorization to execute a real action. The database enforces membership, independent review and a single immutable outcome for application roles. Administrators control membership. The version selector shows the latest 50 snapshots. This is not a full administrative audit log.
 
 Additional local checks use Node with @electric-sql/pglite and jsdom@26 installed. Run node review-test.cjs and node review-dom.cjs. The former mocks auth.uid in a temporary PostgreSQL instance and the latter mocks HTTP. Verify actual authentication, API joins and permissions in staging before enabling teams.
+
+## Enterprise 1.3 – English and Hungarian
+Open /enterprise.html or /enterprise-hu.html for planning, / or /index-hu.html for replay. Switching languages transfers a valid draft and baseline through session storage in the same tab. Custom labels are preserved. The decision brief compares model results locally and does not send data to a language model.
+
+Maintain the English pages and localize.py. Run python3 localize.py to regenerate Hungarian pages and node language-test.cjs with jsdom@26 to test both directions. Run node verify-amplify.cjs, node dom-test.cjs, node review-dom.cjs and node review-test.cjs before deployment.
+
+For an optional dedicated team backend, run organizations.sql after workspace.sql and decisions.sql. Existing workspace UUIDs become placeholder names. An administrator provisions organizations before assigning members. The history table records future role changes and the database session user. When an administrator login is shared, it cannot identify individual operators. Configure the public endpoint and publishable key in both language versions only after staging validation.

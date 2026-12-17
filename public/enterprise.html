@@ -8,8 +8,8 @@ html{scroll-behavior:smooth}.subnav{display:flex;flex-wrap:wrap;gap:8px;margin:1
 @media print{.subnav{display:none}.split{break-inside:avoid}#matrix button{display:block}*{print-color-adjust:exact}#govern{break-before:page}#report{overflow-wrap:anywhere}}
 #cover{display:none}#curve{border:solid #abc;border-width:0 0 1px 1px;margin:18px;height:165px;position:relative;background:linear-gradient(#edf6f6,white)}#curve button{position:absolute;transform:translate(-50%,50%);border:2px solid white;padding:0;width:16px;height:16px;border-radius:50%;background:#08786b}#curve button[aria-pressed=true]{background:#c44912;z-index:2}#trade select,#goal{max-width:100%}
  @media print{#cover{display:block;break-after:page;padding:12mm;overflow-wrap:anywhere}#trade{display:none!important}#report{break-before:page}#matrix button{display:block!important}#cover svg{width:90%;height:100px}}
- </style>
-<header><nav><strong>◈　Agent Rehearsal　 /　 Enterprise 1.2</strong><a href="./index.html">Workday replay →</a></nav></header>
+ #langSwitch{white-space:nowrap}header nav,header>div{flex-wrap:wrap;gap:8px}article,section{min-width:0;overflow-wrap:anywhere}select{max-width:100%}</style>
+<header><nav><strong>◈　Agent Rehearsal　 /　 Enterprise 1.3</strong><a href="./index.html">Workday replay →</a><a id="langSwitch" style="color:white;font-weight:700;padding:6px" lang="hu" href="./enterprise-hu.html">Magyar</a></nav></header>
 <main><div id="cover"></div><div class="flex"><h1>Review capacity &amp; cost</h1><div class="hide"><button id="save">Save locally</button> <button id="print" class="primary">Executive report · PDF</button></div></div>
 <p>Choose which actions need a reviewer. See the annual cost and the risk left unattended.</p>
 <div id="status" role="status"></div>
@@ -19,7 +19,7 @@ html{scroll-behavior:smooth}.subnav{display:flex;flex-wrap:wrap;gap:8px;margin:1
 <div id="metrics" class="grid"></div>
 <section><div class="flex"><h2>Policy comparison</h2><label>Minimize <select id="goal"><option value="risk">Residual severity</option><option value="cost">Review payroll</option><option value="loss">Expected loss</option><option value="total">Payroll + expected loss</option></select></label><button type="button" id="apply" class="primary">Apply recommendation</button></div><div id="note" role="status"></div>
 <div class="scroll"><table><thead><tr><th>Policy</th><th>Reviews/day</th><th>Hours/day</th><th>FTE</th><th>Annual review</th><th>Residual points</th><th>Annual exposure</th><th>Budget</th></tr></thead><tbody id="compare"></tbody></table></div>
-<p id="decision"></p><p>All policies preserve required reviews. The selected objective is minimized within daily capacity. Ties favor shorter review time, then lower severity. Each event type is reviewed in full or left to automation.</p></section>
+<article><b>Decision brief</b><p id="brief" aria-live="polite"></p></article><p id="decision"></p><p>All policies preserve required reviews. The selected objective is minimized within daily capacity. Ties favor shorter review time, then lower severity. Each event type is reviewed in full or left to automation.</p></section>
 <div class="hide subnav"><a href="#lab">What if</a><a href="#riskmap">Risk map</a><a href="#simulate">Loss simulation</a><a href="#govern">Governance</a><a href="#editor">Edit events</a></div>
 <section id="lab"><div class="flex"><h2>What if we change the plan?</h2><div class="hide"><button type="button" id="pin">Pin current baseline</button> <button type="button" id="undoPlan">Restore baseline</button></div></div><p id="baseline"></p>
 <div class="hide"><label>Daily review budget <input type="range" min="0" max="200" step="0.1" id="slider"></label><strong id="budgetLabel"></strong></div>
@@ -138,9 +138,16 @@ function refresh(){
  el('compare').innerHTML=[['Required only',base],['Current',c],['Recommended',best],['Review all',all]].map(([l,x])=>'<tr class="'+(x===c?'chosen':'')+'"><td>'+l+'</td>'+(x?[num(x.reviews),num(x.min/60),num(x.fte),eur(x.cost),num(x.left)+'<meter aria-label="Residual points" value="'+x.left+'" max="'+(pts||1)+'"></meter>',eur(x.loss),x.fit?'Fits':num(x.min/60-state.budget)+' h over'].map(v=>'<td>'+v+'</td>').join(''):'<td colspan="7">No feasible policy</td>')+'</tr>').join('')
  el('note').className=best&&c.fit?'':'warn'
  el('note').textContent=best?(c.fit?'':'Current policy exceeds the budget. ')+(best.mask===c.mask?'Recommended policy active. ':'Recommended reviews · ')+ (state.rows.filter((r,i)=>best.mask&1<<i).map(r=>r[1]).join(' • ')||'No holds')+' · '+num(best.min/60)+' h/day.':'Mandatory reviews need '+num(base.min/60)+' h/day. Short by '+num(base.min/60-state.budget)+' h/day. Required checks stay on.'
+ const change=(x,format)=>(x>0?'+':'')+format(x)
+ el('brief').textContent=best?best.mask===c.mask?'Current plan meets the selected objective.':
+ 'Recommendation versus current plan · Annual cost including loss: '+change(best.cost+best.loss-c.cost-c.loss,eur)+
+ ' · Daily review hours: '+change((best.min-c.min)/60,num)+' · Risk points: '+change(best.left-c.left,num)+
+ (best.left>c.left?' · Higher residual risk. Review the trade-off before applying.':'')+
+ (best.loss>c.loss?' · Expected loss increases. Confirm your risk tolerance.':''):
+ 'Increase review capacity before rollout. Keep mandatory approvals in place.'
  el('decision').textContent='Largest unreviewed risk by daily points: '+(state.rows.filter(r=>!r[8]&&r[3]).sort((a,b)=>b[2]*b[3]-a[2]*a[3])[0]?.[1]||'None')
  el('apply').disabled=!best||best.mask===c.mask
- }catch(e){state=null;for(const id of ['trade','simulation','delta','matrix','focusRisk','score','nextSteps'])el(id).textContent='';el('metrics').textContent='';el('compare').textContent='';el('decision').textContent='';el('note').textContent=e.message;el('apply').disabled=true}
+ }catch(e){state=null;for(const id of ['brief','trade','simulation','delta','matrix','focusRisk','score','nextSteps'])el(id).textContent='';el('metrics').textContent='';el('compare').textContent='';el('decision').textContent='';el('note').textContent=e.message;el('apply').disabled=true}
 }
 function valid(){if(!state)throw Error('Correct the highlighted scenario before continuing.');return state}
 function action(id,fn){el(id).onclick=async()=>{try{await fn()}catch(e){notify(e.message);if(['put','get','key'].includes(id))el('cloud').textContent=e.message}}}
@@ -153,10 +160,10 @@ action('add',()=>{const s=valid();show({...s,rows:[...s.rows,['Agent','New actio
 el('rows').onclick=e=>{if(e.target.dataset.remove!==undefined&&el('rows').children.length>1){e.target.closest('tr').remove();refresh()}}
 action('print',()=>{
  const s=valid()
- el('report').innerHTML='<h2>'+esc(s.title)+'</h2><p>'+new Date().toISOString().slice(0,10)+' · '+s.days+' days/year · '+eur(s.rate)+'/hour · '+s.hours+' hours/FTE/day · Budget '+s.budget+' h/day</p><table><tr>'+names.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+s.rows.map(r=>'<tr>'+r.map((v,i)=>'<td>'+esc(i>6?v?'Yes':'No':i===6?v+'%':v)+'</td>').join('')+'</tr>').join('')+'</table>'
+ el('report').innerHTML='<h2>'+esc(s.title)+'</h2><p>'+new Date().toISOString().slice(0,10)+' · '+num(s.days)+' days/year · '+eur(s.rate)+'/hour · '+num(s.hours)+' hours/FTE/day · Budget '+num(s.budget)+' h/day</p><table><tr>'+names.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+s.rows.map(r=>'<tr>'+r.map((v,i)=>'<td>'+esc(i>6?v?'Yes':'No':i===6?num(v)+'%':i>=2?num(v):v)+'</td>').join('')+'</tr>').join('')+'</table>'
  const {current,best,feasible}=compute(s)
  const total=x=>eur(x.cost+x.loss)
- el('cover').innerHTML='<small>AGENT REHEARSAL / EXECUTIVE BRIEF · '+new Date().toISOString().slice(0,10)+'</small><h1>'+esc(s.title)+'</h1><h2>Minimize '+esc(el('goal').selectedOptions[0].textContent)+'</h2><p>Annual payroll + modeled loss · Current '+total(current)+' · Recommended '+(best?total(best):'No feasible policy')+'</p><p>'+esc(el('note').textContent)+'</p><h2>Next actions</h2><p>'+esc(el('decision').textContent)+'</p><p>'+esc(el('nextSteps').textContent)+'</p><p>Assign a reviewer, verify loss assumptions against historical outcomes and record the decision before rollout.</p>'
+ el('cover').innerHTML='<small>AGENT REHEARSAL / EXECUTIVE BRIEF · '+new Date().toISOString().slice(0,10)+'</small><h1>'+esc(s.title)+'</h1><h2>Minimize '+esc(el('goal').selectedOptions[0].textContent)+'</h2><p>Annual payroll + modeled loss · Current '+total(current)+' · Recommended '+(best?total(best):'No feasible policy')+'</p><p>'+esc(el('note').textContent)+' · '+esc(el('brief').textContent)+'</p><h2>Next actions</h2><p>'+esc(el('decision').textContent)+'</p><p>'+esc(el('nextSteps').textContent)+'</p><p>Assign a reviewer, verify loss assumptions against historical outcomes and record the decision before rollout.</p>'
  const points=frontier(feasible)
  if(points.length){
  const lo=points[0],hi=points.at(-1)
@@ -379,8 +386,8 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  const password=el('pass').value;clearTeam()
  await request('/auth/sign-in/email',{email:el('email').value,password})
  el('signinBox').hidden=true;el('shared').hidden=false
- members=await api('ar_members?select=workspace,access_level')
- el('teams').innerHTML=members.map(m=>'<option>'+esc(m.workspace+' · '+m.access_level)+'</option>').join('')
+ members=await api('ar_members?select=workspace,access_level,ar_organizations(name)')
+ el('teams').innerHTML=members.map(m=>'<option>'+esc((m.ar_organizations?.name||m.workspace)+' · '+({viewer:'Viewer',reviewer:'Reviewer',editor:'Editor'})[m.access_level])+'</option>').join('')
  if(!members.length)return logTeam('No workspace membership. Contact the administrator.')
  await versions()
  })
@@ -412,5 +419,34 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  if(session===id)await versions()
  })
  teamAction('logout',async()=>{clearTeam();example(0);baselinePlan=structuredClone(state);refresh();await request('/auth/sign-out',{});logTeam('Signed out.')})
+}
+el('langSwitch').onclick=e=>{
+ try{
+ const draft={current:read(),base:baselinePlan,template:el('template').selectedIndex}
+ draft.defaults=[draft.current,draft.base].map(plan=>templates.findIndex((rows,i)=>
+ plan.title===el('template').options[i].text+' · Review plan'&&plan.rows.length===rows.length&&
+ rows.every((r,j)=>r[0]===plan.rows[j][0]&&r[1]===plan.rows[j][1])))
+ sessionStorage.setItem('ar.language',JSON.stringify(draft))
+ e.currentTarget.hash='language'
+ }catch{e.preventDefault();notify('Check the scenario and allow session storage before switching languages.')}
+}
+if(location.hash==='#language'){
+ try{
+ const draft=JSON.parse(sessionStorage.getItem('ar.language'))
+ sessionStorage.removeItem('ar.language')
+ if(draft){
+ for(const [k,plan] of [draft.current,draft.base].entries()){
+ const i=draft.defaults?.[k]
+ if(templates[i]&&plan.rows.length===templates[i].length){
+ plan.title=el('template').options[i].text+' · Review plan'
+ plan.rows.forEach((row,j)=>row.splice(0,2,...templates[i][j].slice(0,2)))
+ }
+ }
+ baselinePlan=validate(draft.base)
+ el('template').selectedIndex=draft.template
+ show(draft.current)
+ }
+ }catch{notify('Invalid scenario file.')}
+ history.replaceState(null,'',location.pathname)
 }
 </script></html>

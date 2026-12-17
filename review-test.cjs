@@ -10,6 +10,9 @@ async function run(){
  for(const file of ['workspace.sql','decisions.sql'])await exec(fs.readFileSync(file,'utf8'))
  const w='00000000-0000-0000-0000-000000000001'
  await exec(`insert into ar_members values ('${w}','a','editor'),('${w}','b','reviewer'),('${w}','c','viewer'),(gen_random_uuid(),'d','reviewer'); set role authenticated`)
+ await exec("reset role")
+ await exec(fs.readFileSync('organizations.sql','utf8'))
+ await exec("set role authenticated")
  const user=id=>exec("set app.uid='"+id+"'")
  await user('a')
  const id=(await db.query(`insert into ar_plans(workspace,plan) values ('${w}','{}') returning id`)).rows[0].id
@@ -26,6 +29,15 @@ async function run(){
  await user(actor)
  assert.equal((await db.query('select * from ar_decisions')).rows.length,actor==='c'?1:0)
  }
+ await user('c')
+ assert.equal((await db.query('select * from ar_organizations')).rows.length,1)
+ await assert.rejects(exec('select * from ar_membership_history'),denied)
+ await assert.rejects(exec("update ar_members set access_level='editor'"),denied)
+ await exec("reset role;delete from ar_members where member_id='c';set role authenticated")
+ assert.equal((await db.query('select * from ar_plans')).rows.length,0)
+ await exec("reset role")
+ const result=await db.query('select old_role,new_role from ar_membership_history order by id')
+ assert.deepEqual(result.rows,[{old_role:'editor',new_role:'reviewer'},{old_role:'viewer',new_role:null}])
  await db.close()
  console.log('Independent decisions, access boundaries and immutable history passed')
 }

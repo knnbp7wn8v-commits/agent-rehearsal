@@ -1,0 +1,452 @@
+<!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Agent Rehearsal | Enterprise</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f6;color:#10293b;font:15px/1.5 system-ui}header{background:#0b2435;color:white}main,nav{max-width:1370px;margin:auto;padding:22px 4%}nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#7eeed7}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1px}h2{font-size:20px}button,input,select{background:white;border:1px solid #becfd6;color:inherit;padding:9px;border-radius:8px;font:inherit;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#008573}button:disabled{opacity:.55;cursor:default}.primary{background:#06695e;color:white}section,article,details{background:white;padding:19px;border:1px solid #dae5e8;border-radius:15px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}label,small,summary{font-size:13px;font-weight:600}summary{cursor:pointer;font-size:17px}label input:not([type=checkbox]){width:100%;display:block;margin-top:5px}input[type=checkbox]{accent-color:#077261;width:19px;height:19px}article{margin:0;overflow-wrap:anywhere}article b{display:block;font-size:clamp(20px,2vw,29px);letter-spacing:-.7px}article:first-child{background:#103347;color:white}article:first-child b{color:#86f1d8}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px 6px;border-bottom:1px solid #dfe8eb;text-align:right}th{font-size:12px;color:#516779}td:first-child,th:first-child{text-align:left}td input{width:85px}td .name{width:145px}tr.chosen{background:#e2f8f2}#note,#status:not(:empty){padding:12px;background:#dff7f0;color:#125548;border-radius:9px;margin:12px 0}.warn,#note.warn{background:#ffefd9;color:#904013}meter{width:100%;display:block}#report{display:none}details p,section p{font-size:14px;color:#476174;margin-top:10px}button,select{margin:3px 0}input:invalid{outline:2px solid #bd4438}footer{padding:24px 0}#title{font-size:19px;font-weight:bold;width:320px}#status{overflow-wrap:anywhere}#events td{padding:6px 3px}
+@media(max-width:650px){section,article{padding:12px}.grid{grid-template-columns:1fr 1fr}td{min-width:76px}#events td:first-child{min-width:132px}button{font-size:14px}}
+@media print{@page{size:A4 landscape;margin:12mm}body{background:white;font-size:11px}header,.hide,details,button,#status,#editor,footer{display:none!important}#report{display:block}main{padding:0}section,article{padding:8px;break-inside:avoid}article:first-child,article:first-child b{color:#10293b}article b{font-size:17px}td,th{font-size:11px;padding:5px}tr{break-inside:avoid}.scroll{overflow:visible}.grid{grid-template-columns:repeat(4,1fr)}}
+html{scroll-behavior:smooth}.subnav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.subnav a{font-size:14px;background:#d7eae8;color:#0c574f;padding:7px 15px;border-radius:20px;text-decoration:none}.split,#delta{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}#delta{grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0}.line{background:#193c52;height:9px;margin:5px 0;border-radius:5px}.teal,.hist div{background:#058274}.hist{display:flex;align-items:end;height:145px;gap:3px;border-bottom:1px solid #889eab}.hist div{flex:1;border-radius:4px 4px 0 0}.hist div:hover{background:#eb8940}#matrix{display:grid;grid-template-columns:1.55fr repeat(4,1fr);align-items:center;gap:4px;margin:14px 0}#matrix small{font-size:11px;text-align:center}#matrix button{padding:10px 0;border:0}#questions label{display:grid;grid-template-columns:1fr 3fr 1fr;align-items:center;gap:8px;border-top:1px solid #ddd;padding:7px 0}#nextSteps,#focusRisk{padding:12px;background:#edf6f6;border-radius:8px;font-size:14px;overflow-wrap:anywhere}#slider{accent-color:#08786b}.split section{margin-top:0}#metrics{grid-template-columns:repeat(4,minmax(0,1fr))}#metrics article:last-child{grid-column:span 2;background:#fff2df}#metrics article b{font-size:clamp(18px,2vw,27px)}#editor input.name{width:128px}
+@media(max-width:800px){.split,#delta,#questions label{grid-template-columns:1fr}#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#matrix{gap:2px}#matrix small{font-size:10px}}
+@media print{.subnav{display:none}.split{break-inside:avoid}#matrix button{display:block}*{print-color-adjust:exact}#govern{break-before:page}#report{overflow-wrap:anywhere}}
+#cover{display:none}#curve{border:solid #abc;border-width:0 0 1px 1px;margin:18px;height:165px;position:relative;background:linear-gradient(#edf6f6,white)}#curve button{position:absolute;transform:translate(-50%,50%);border:2px solid white;padding:0;width:16px;height:16px;border-radius:50%;background:#08786b}#curve button[aria-pressed=true]{background:#c44912;z-index:2}#trade select,#goal{max-width:100%}
+ @media print{#cover{display:block;break-after:page;padding:12mm;overflow-wrap:anywhere}#trade{display:none!important}#report{break-before:page}#matrix button{display:block!important}#cover svg{width:90%;height:100px}}
+ #langSwitch{white-space:nowrap}header nav,header>div{flex-wrap:wrap;gap:8px}article,section{min-width:0;overflow-wrap:anywhere}select{max-width:100%}</style>
+<header><nav><strong>◈　Agent Rehearsal　 /　 Enterprise 1.3</strong><a href="./index-hu.html">Munkanap lejátszása →</a><a id="langSwitch" style="color:white;font-weight:700;padding:6px" lang="en" href="./enterprise.html">English</a></nav></header>
+<main><div id="cover"></div><div class="flex"><h1>Ellenőrzési kapacitás és költség</h1><div class="hide"><button id="save">Mentés helyben</button> <button id="print" class="primary">Vezetői jelentés · PDF</button></div></div>
+<p>Válaszd ki, mely műveletek igényelnek emberi ellenőrzést. Hasonlítsd össze az éves költségeket és a maradó kockázatot.</p>
+<div id="status" role="status"></div>
+<form id="settings" onsubmit="return false"><section class="hide"><div class="flex"><input id="title" aria-label="Forgatókönyv neve" required maxlength="54"><div><select id="template" aria-label="Ágazati minta"><option>Központi szolgáltatások</option><option>Banki szolgáltatások</option><option>Egészségügy</option><option>Gyártás</option></select> <button type="button" id="load">Példa betöltése</button></div></div>
+<p>Mintaadatok. A napi összesítés módosítása arányosan változtatja az esetszámokat. Az egyedi módosítások frissítik az összesítést.</p>
+<div class="grid" id="inputs"></div></section>
+<div id="metrics" class="grid"></div>
+<section><div class="flex"><h2>Szabályok összehasonlítása</h2><label>Minimalizálandó érték <select id="goal"><option value="risk">Maradó kockázati pontszám</option><option value="cost">Ellenőrzés bérköltsége</option><option value="loss">Várható veszteség</option><option value="total">Bérköltség és várható veszteség</option></select></label><button type="button" id="apply" class="primary">Javaslat alkalmazása</button></div><div id="note" role="status"></div>
+<div class="scroll"><table><thead><tr><th>Szabály</th><th>Ellenőrzés/nap</th><th>Óra/nap</th><th>FTE</th><th>Éves ellenőrzési költség</th><th>Maradó pontszám</th><th>Éves kitettség</th><th>Keret</th></tr></thead><tbody id="compare"></tbody></table></div>
+<article><b>Döntési összefoglaló</b><p id="brief" aria-live="polite"></p></article><p id="decision"></p><p>A kötelező ellenőrzések mindig megmaradnak. A napi kereten belül a legkisebb célérték nyer. Döntetlennél a rövidebb ellenőrzés, majd a kisebb kockázat számít. Egy eseménytípus minden esete azonos elbírálást kap.</p></section>
+<div class="hide subnav"><a href="#lab">Forgatókönyvek</a><a href="#riskmap">Kockázati térkép</a><a href="#simulate">Veszteségszimuláció</a><a href="#govern">Irányítás</a><a href="#editor">Szerkesztés</a></div>
+<section id="lab"><div class="flex"><h2>Mi változik a terv módosításával?</h2><div class="hide"><button type="button" id="pin">Kiinduló állapot rögzítése</button> <button type="button" id="undoPlan">Kiinduló állapot visszaállítása</button></div></div><p id="baseline"></p>
+<div class="hide"><label>Napi ellenőrzési keret <input type="range" min="0" max="200" step="0.1" id="slider"></label><strong id="budgetLabel"></strong></div>
+<div id="trade"></div><div id="delta"></div><small>A kiinduló állapot a munkamenetben megmarad. Az összehasonlításhoz módosítsd az adatokat vagy alkalmazd a javaslatot. A skála mutatónként eltér.</small></section>
+<div class="split">
+<section id="riskmap"><h2>Műveletek kockázata</h2><p>Esetenkénti veszteség × műveletenkénti valószínűség. Az eseményekhez válassz cellát.</p><label class="hide"><input id="include" type="checkbox"> Ellenőrzött műveletekkel együtt</label><div id="matrix"></div><div id="focusRisk" role="status"></div></section>
+<section id="simulate"><div class="flex"><h2>Éves veszteség eloszlása</h2><button type="button" id="run" class="primary">10 000 év szimulációja</button></div><p>Csak ellenőrizetlen események. A modell független eseteket, állandó veszteséget és változatlan éves esetszámot feltételez. A percentilisek becslések.</p><div id="simulation" aria-live="polite"></div><small>Rögzített kezdőérték az ismételhetőséghez. Ha a várt bekövetkezések és elmaradások száma egyaránt eléri a 40-et, normális közelítést alkalmazunk. A bérköltséget és az összefüggő sokkokat kizárjuk.</small></section>
+</div>
+<section id="govern"><div class="flex"><h2>AI-irányítási felkészültség</h2><strong id="score"></strong></div><p>Hat önértékelő kérdés a SAGS témakörei alapján. Az eredmény nem hivatalos SAGS-pontszám vagy megfelelőségi tanúsítvány.</p><div id="questions"></div><div id="nextSteps"></div></section>
+<section id="editor"><div class="flex"><h2>Forgatókönyv szerkesztése</h2><button type="button" id="add">+ Új esemény</button></div>
+<p>Használj fiktív adatokat. A kötelező ellenőrzés zárolt. Az esély az automatizált művelet veszteségének valószínűsége. A veszteség egyetlen eset költsége.</p><div class="scroll"><table id="events"><thead><tr><th>Ügynök</th><th>Művelet</th><th>Napi darabszám</th><th>Súlyosság<br>0–10</th><th>Perc/eset</th><th>Veszteség €</th><th>Esély %</th><th>Kötelező</th><th>Ellenőrzés</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section></form>
+<div id="report"></div>
+<details id="team" hidden><summary>Csapatmunka</summary>
+<p>A mentett változatokat minden tag látja. Újat csak szerkesztő adhat hozzá. Használj fiktív adatokat. Kijelentkezés után a helyi mentések és a hivatkozások megmaradnak.</p>
+<div id="signinBox"><label>Munkahelyi e-mail<input type="email" autocomplete="username" id="email"></label><label>Jelszó<input type="password" id="pass" autocomplete="current-password"></label><button id="login">Belépés</button></div>
+<div id="shared" hidden><select id="teams" aria-label="Munkaterület"></select><button id="reloadPlans">Frissítés</button><button id="logout">Kilépés</button><br><select id="versions" aria-label="Verzió"></select><button id="openPlan" disabled>Verzió betöltése</button><button id="pushPlan" disabled>Új verzió megosztása</button>
+<p id="history" style="overflow-wrap:anywhere"></p>
+<fieldset id="review" hidden><legend>Független elbírálás</legend>
+<p>Döntés előtt töltsd be a kiválasztott verziót. A döntés végleges, és csak erre a verzióra vonatkozik.</p>
+<label>Indoklás <input id="reason" maxlength="500"></label>
+<button type="button" id="approve">Verzió jóváhagyása</button>
+<button type="button" id="reject">Verzió elutasítása</button></fieldset></div><p id="teamMessage" role="status"></p></details>
+<details><summary>Mentés, visszaállítás és megosztás</summary><p>A helyi mentéseket a böngésző titkosítás nélkül tárolja. Csak mintaadatokat használj. A másolt hivatkozásban a teljes forgatókönyv szerepel. A hivatkozás birtokában bárki elolvashatja.</p>
+<select id="saved" aria-label="Mentett forgatókönyvek"></select> <button id="restore">Visszaállítás</button> <button id="copy">Hivatkozás másolása</button> <button id="json">JSON letöltése</button> <label>JSON importálása <input type="file" id="file" accept=".json"></label>
+<h2 style="margin-top:22px">Privát AWS-tárhely</h2><p>Opcionális. Használj rövid élettartamú, előre aláírt Amazon S3-címet egy privát objektumhoz. Minden mentéshez generálj új jelmondatot, és a GET-hivatkozástól elkülönítve add át. AWS-azonosító nem szükséges. A visszaállításhoz őrizd meg a jelmondatot.</p>
+<label>Jelmondat · legalább 16 karakter<input type="password" id="secret" autocomplete="off"></label> <button id="key">Jelmondat generálása és másolása</button>
+<label>Előre aláírt S3 PUT vagy GET URL<input type="password" id="url" autocomplete="off"></label><button id="put">Titkosítás és feltöltés (PUT)</button> <button id="get">Visszafejtés és visszaállítás (GET)</button><p id="cloud" role="status"></p></details>
+<footer>Becsült kitettség = automatizált esetek × veszteség esélye × kárérték × munkanapok. A számítás kihagyja az ellenőrzés utáni károkat, az összefüggő veszteségeket és a működési többletköltséget. A teljes ellenőrzéshez képest felszabaduló kapacitás nem garantált pénzmegtakarítás. Az FTE számításánál minden fizetett óra ellenőrzésre fordítható. Szimuláció.</footer><section><h2>Felügyeleti dokumentáció</h2><p>Támpontok a felülvizsgálathoz. Az alkalmazhatóságot külön kell értékelni.</p><p><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng">EU AI Act · 14. és 26. cikk</a> · Az érintett magas kockázatú rendszereknél dokumentáld az ellenőrök szakértelmét, jogkörét és a felülbírálási próbákat.</p><p><a href="https://www.nist.gov/itl/ai-risk-management-framework/nist-ai-rmf-playbook">NIST AI RMF</a> · Jelölj ki felelősöket, azonosítsd az érintetteket, hasonlítsd össze a mért veszteségeket és rögzítsd a javító intézkedéseket.</p><p><a href="https://www.iso.org/standard/81230.html">ISO/IEC 42001</a> · Határozz meg felügyeleti célt, őrizd meg az ellenőrzési jegyzőkönyveket és a fejlesztési döntéseket.</p></section></main>
+<script>
+const templates=[
+[['Ügyfélszolgálat','Rutinkérések',7000,0,2,0,0,0,0],['Ügyfélszolgálat','Ellenőrizetlen mellékletek',1000,4,4,400,0.2,0,1],['Pénzügy','Bankszámlamódosítások',200,5,10,25000,0.1,1,1],['HR','Béradatok exportja',300,5,5,5000,0.15,0,0],['Ügyfélszolgálat','Belső megjegyzések',1500,3,3,250,0.2,0,0]],
+[['Kifizetések','Új kedvezményezett',160,8,7,8500,.1,1,1],['Hitelek','Dokumentum kiadása',240,6,5,2100,.15,0,0],['Kártyák','Címmódosítás',600,3,2,300,.2,0,1],['Súgó','Egyenleggel kapcsolatos kérdések',3000,0,1,0,0,0,0]],
+[['Nyilvántartás','Külső adattovábbítás',80,9,8,3000,.3,1,1],['Időpontkezelés','Időpont módosítása',500,2,2,100,.5,0,0],['Kárigények','Kárigény módosítása',120,5,5,900,.4,0,1],['Súgó','Rendelési idő',700,0,1,0,0,0,0]],
+[['Beszerzés','Szállítói kifizetés módosítása',50,9,10,18000,.2,1,1],['Üzemeltetés','Gyártósor ütemezése',300,4,3,1200,.2,0,0],['Minőségügy','Tétel felszabadítása',120,8,8,9500,.1,1,1],['Készlet','Készlet lekérdezése',2500,0,1,0,0,0,0]]]
+function compute(s){
+ const {rows,rate,days,hours,budget}=s
+ let all=(1<<rows.length)-1,req=0,cur=0,total=0,pts=0,full=0
+ rows.forEach((r,i)=>{if(r[7])req|=1<<i;if(r[8])cur|=1<<i;total+=r[2];pts+=r[2]*r[3];full+=r[2]*r[4]})
+ function evaluate(mask){
+ let reviews=0,min=0,left=0,loss=0
+ rows.forEach((r,i)=>{if(mask&1<<i){reviews+=r[2];min+=r[2]*r[4]}else{left+=r[2]*r[3];loss+=r[2]*r[5]*r[6]/100}})
+ return {mask,reviews,min,left,loss:loss*days,cost:min/60*rate*days,fte:min/60/hours,fit:min<=budget*60+1e-8}
+ }
+ let best=null
+ const feasible=[]
+ const value=x=>s.goal==='cost'?x.cost:s.goal==='total'?x.cost+x.loss:s.goal==='loss'?x.loss:x.left
+ for(let m=req;m<=all;m++)if((m&req)===req){
+ const v=evaluate(m)
+ if(!v.fit)continue
+ feasible.push(v)
+ if(!best||value(v)<value(best)||value(v)===value(best)&&(v.min<best.min||v.min===best.min&&v.left<best.left))best=v
+ }
+ return {feasible,total,pts,full,base:evaluate(req),current:evaluate(cur|req),best,all:evaluate(all)}
+}
+const limits=[[1,10000000],[0,10],[1,1440],[0,100000000],[0,100]]
+const fields=[['volume','Művelet/nap',1,10000000,1],['rate','Óraköltség (€)',0,10000,.01],['days','Munkanap/év',1,366,1],['hours','Óra/FTE/nap',.1,24,.1],['budget','Ellenőrzési óra/nap',0,240000000,.1]]
+const inside=(x,min,max,step=1)=>Number.isFinite(x)&&x>=min&&x<=max&&Math.abs(x/step-Math.round(x/step))<1e-5
+const labelOK=(v,n)=>typeof v==='string'&&v.trim()&&v.length<=n
+function validate(s){
+ if(!s||s.goal!==undefined&&!['risk','loss','cost','total'].includes(s.goal)||s.answers!==undefined&&(!Array.isArray(s.answers)||s.answers.length!==6||!s.answers.every(x=>inside(x,0,4)))||!labelOK(s.title,54)||!Array.isArray(s.rows)||!s.rows.length||s.rows.length>14||!fields.slice(1).every(([k,l,...b])=>inside(s[k],...b))||!s.rows.every(r=>Array.isArray(r)&&r.length===9&&labelOK(r[0],36)&&labelOK(r[1],54)&&limits.every(([a,b],i)=>inside(r[i+2],a,b,i===4?.0001:1))&&[0,1].includes(r[7])&&[0,1].includes(r[8]))||s.rows.reduce((a,r)=>a+r[2],0)>1e7)throw Error('Ellenőrizd a neveket, összegeket és darabszámokat. 1–14 sor és legfeljebb 10 millió művelet adható meg.')
+ return s
+}
+function scaleRows(rows,n){
+ if(n<rows.length||n>1e7)throw Error('Soronként legalább egy művelet szükséges.')
+ const sum=rows.reduce((a,r)=>a+r[2],0)
+ const counts=rows.map(r=>Math.max(1,Math.floor(r[2]*n/sum)))
+ for(let delta=n-counts.reduce((a,b)=>a+b);delta;delta-=Math.sign(delta)){
+ let ix=-1,score=-Infinity
+ counts.forEach((c,i)=>{let diff=(rows[i][2]*n/sum-c)*Math.sign(delta);if((delta>0||c>1)&&diff>score){score=diff;ix=i}})
+ counts[ix]+=Math.sign(delta)
+ }
+ rows.forEach((r,i)=>r[2]=counts[i])
+}
+const el=id=>document.getElementById(id),esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const num=n=>n.toLocaleString('hu-HU',{maximumFractionDigits:2}),eur=n=>num(n)+' €',pct=(n,d)=>d?num(100*n/d)+'%':'0%'
+let state,solution
+const names=['Ügynök','Művelet','Napi darabszám','Súlyosság','Perc','Veszteség','Esély','Kötelező','Ellenőrzés']
+el('inputs').innerHTML=fields.map(([id,l,min,max,step])=>`<label>${l}<input id="${id}" type="number" min="${min}" max="${max}" step="${step}" required></label>`).join('')
+const notify=m=>el('status').textContent=m
+function show(data){
+ const s=validate(data)
+ el('goal').value=s.goal||'risk'
+ prompts.forEach((_,i)=>el('q'+i).value=s.answers?.[i]||0)
+ el('title').value=s.title
+ fields.slice(1).forEach(([k])=>el(k).value=s[k])
+ el('rows').innerHTML=s.rows.map((r,i)=>'<tr>'+r.map((v,j)=>{
+ let attr=j<2?'class="name" required maxlength="'+(j?54:36)+'" value="'+esc(v)+'"':j<7?'type="number" required min="'+limits[j-2][0]+'" max="'+limits[j-2][1]+'" step="'+(j===6?.0001:1)+'" value="'+v+'"':'type="checkbox" '+(v?'checked':'')
+ return '<td><input aria-label="'+names[j]+' '+(i+1)+'" '+attr+'></td>'
+ }).join('')+'<td><button type="button" aria-label="Esemény törlése '+(i+1)+'" data-remove="'+i+'" '+(s.rows.length===1?'disabled':'')+'>×</button></td></tr>').join('')
+ refresh()
+}
+function read(){
+ const rows=Array.from(el('rows').children,tr=>{
+ let xs=tr.querySelectorAll('input')
+ xs[8].disabled=xs[7].checked
+ if(xs[7].checked)xs[8].checked=true
+ return Array.from(xs,(x,j)=>j<2?x.value:j<7?x.valueAsNumber:+x.checked)
+ })
+ return validate({goal:el('goal').value,answers:prompts.map((_,i)=>+el('q'+i).value),title:el('title').value,rows,...Object.fromEntries(fields.slice(1).map(([k])=>[k,el(k).valueAsNumber]))})
+}
+let loadedVersion=null
+function refresh(){
+ loadedVersion=null
+ el('review').hidden=true
+ el('reason').value=''
+ notify('')
+ state=null;solution=null
+ try{
+ state=read()
+ const {base,current:c,best,all,total,pts,feasible}=compute(state)
+ tradeoffs(state,base,c,feasible)
+ solution=best;insights(state,c,all)
+ el('volume').value=total
+ el('add').disabled=state.rows.length>=14
+ el('metrics').innerHTML=[['Maradó kockázat',pct(c.left,pts),num(c.left)+' / '+num(pts)+' súlyozott pont'],['Ellenőrzés éves költsége',eur(c.cost),num(c.min/60)+' óra naponta'],['Ellenőrzési kapacitás',num(c.fte)+' FTE',num(c.reviews)+' eset naponta'],['Automatizálás',pct(total-c.reviews,total),num(total-c.reviews)+' automatikus művelet'],['Kötelező ellenőrzések lefedettsége',base.reviews?'100%':'Nincs megadva',num(base.reviews)+' kötelező eset/nap'],['Felszabaduló kapacitás',eur(all.cost-c.cost),'Éves érték a teljes ellenőrzéshez képest'],['Éves kitettség',eur(c.loss),'Becsült veszteség ellenőrzés nélkül']].map(([l,v,d])=>'<article><small>'+l+'</small><b>'+v+'</b><small>'+d+'</small></article>').join('')
+ el('compare').innerHTML=[['Csak kötelező',base],['Jelenlegi',c],['Javasolt',best],['Teljes ellenőrzés',all]].map(([l,x])=>'<tr class="'+(x===c?'chosen':'')+'"><td>'+l+'</td>'+(x?[num(x.reviews),num(x.min/60),num(x.fte),eur(x.cost),num(x.left)+'<meter aria-label="Maradó pontszám" value="'+x.left+'" max="'+(pts||1)+'"></meter>',eur(x.loss),x.fit?'Belefér':num(x.min/60-state.budget)+' óra túllépés'].map(v=>'<td>'+v+'</td>').join(''):'<td colspan="7">Nincs megvalósítható változat</td>')+'</tr>').join('')
+ el('note').className=best&&c.fit?'':'warn'
+ el('note').textContent=best?(c.fit?'':'A jelenlegi szabály túllépi a keretet. ')+(best.mask===c.mask?'A javasolt szabály aktív. ':'Javasolt ellenőrzések · ')+ (state.rows.filter((r,i)=>best.mask&1<<i).map(r=>r[1]).join(' • ')||'Nincs felfüggesztés')+' · '+num(best.min/60)+' óra/nap.':'Kötelező ellenőrzési idő: '+num(base.min/60)+' óra/nap. Hiány: '+num(base.min/60-state.budget)+' óra/nap. A kötelező ellenőrzések érvényben maradnak.'
+ const change=(x,format)=>(x>0?'+':'')+format(x)
+ el('brief').textContent=best?best.mask===c.mask?'A jelenlegi terv megfelel a kiválasztott célnak.':
+ 'A javaslat eltérése a jelenlegi tervtől · Éves költség a veszteséggel együtt: '+change(best.cost+best.loss-c.cost-c.loss,eur)+
+ ' · Napi ellenőrzési órák: '+change((best.min-c.min)/60,num)+' · Kockázati pontok: '+change(best.left-c.left,num)+
+ (best.left>c.left?' · A maradó kockázat nő. Alkalmazás előtt mérlegeld a következményeket.':'')+
+ (best.loss>c.loss?' · A várható veszteség nő. Ellenőrizd az elfogadható kockázati szintet.':''):
+ 'Bevezetés előtt növeld az ellenőrzési kapacitást. Tartsd meg a kötelező jóváhagyásokat.'
+ el('decision').textContent='Legnagyobb ellenőrizetlen kockázat napi pontok alapján: '+(state.rows.filter(r=>!r[8]&&r[3]).sort((a,b)=>b[2]*b[3]-a[2]*a[3])[0]?.[1]||'Nincs')
+ el('apply').disabled=!best||best.mask===c.mask
+ }catch(e){state=null;for(const id of ['brief','trade','simulation','delta','matrix','focusRisk','score','nextSteps'])el(id).textContent='';el('metrics').textContent='';el('compare').textContent='';el('decision').textContent='';el('note').textContent=e.message;el('apply').disabled=true}
+}
+function valid(){if(!state)throw Error('Javítsd a forgatókönyvet a folytatáshoz.');return state}
+function action(id,fn){el(id).onclick=async()=>{try{await fn()}catch(e){notify(e.message);if(['put','get','key'].includes(id))el('cloud').textContent=e.message}}}
+function example(i){show({title:el('template').options[i].text+' · Ellenőrzési terv',rate:35,days:250,hours:8,budget:[100,30,18,30][i],rows:templates[i]})}
+el('settings').oninput=e=>{if(!['volume','include','pick','stress'].includes(e.target.id))refresh();else if(e.target.id==='include'&&state)mapRisk(state)}
+el('volume').onchange=()=>{try{let n=el('volume').valueAsNumber;if(!inside(n,1,1e7))throw Error('Adj meg 1 és 10 millió közötti egész számot.');let s=read();scaleRows(s.rows,n);show(s)}catch(e){refresh();notify(e.message)}}
+action('load',()=>example(el('template').selectedIndex))
+action('apply',()=>{let s=valid();if(solution)show({...s,rows:s.rows.map((r,i)=>[...r.slice(0,8),+(!!(solution.mask&1<<i))])})})
+action('add',()=>{const s=valid();show({...s,rows:[...s.rows,['Ügynök','Új művelet',1,1,4,0,0,0,0]]});el('rows').lastElementChild.querySelector('input').select()})
+el('rows').onclick=e=>{if(e.target.dataset.remove!==undefined&&el('rows').children.length>1){e.target.closest('tr').remove();refresh()}}
+action('print',()=>{
+ const s=valid()
+ el('report').innerHTML='<h2>'+esc(s.title)+'</h2><p>'+new Date().toISOString().slice(0,10)+' · '+num(s.days)+' nap/év · '+eur(s.rate)+'/óra · '+num(s.hours)+' óra/FTE/nap · Keret '+num(s.budget)+' óra/nap</p><table><tr>'+names.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+s.rows.map(r=>'<tr>'+r.map((v,i)=>'<td>'+esc(i>6?v?'Igen':'Nem':i===6?num(v)+'%':i>=2?num(v):v)+'</td>').join('')+'</tr>').join('')+'</table>'
+ const {current,best,feasible}=compute(s)
+ const total=x=>eur(x.cost+x.loss)
+ el('cover').innerHTML='<small>AGENT REHEARSAL / VEZETŐI ÖSSZEFOGLALÓ · '+new Date().toISOString().slice(0,10)+'</small><h1>'+esc(s.title)+'</h1><h2>Minimalizálandó érték '+esc(el('goal').selectedOptions[0].textContent)+'</h2><p>Éves bérköltség + becsült veszteség · Jelenlegi '+total(current)+' · Javasolt '+(best?total(best):'Nincs megvalósítható változat')+'</p><p>'+esc(el('note').textContent)+' · '+esc(el('brief').textContent)+'</p><h2>Következő lépések</h2><p>'+esc(el('decision').textContent)+'</p><p>'+esc(el('nextSteps').textContent)+'</p><p>Jelölj ki ellenőrt, vesd össze a feltételezéseket a korábbi veszteségekkel, és bevezetés előtt rögzítsd a döntést.</p>'
+ const points=frontier(feasible)
+ if(points.length){
+ const lo=points[0],hi=points.at(-1)
+ const dots=points.map(v=>'<circle r="3" fill="#08786b" cx="'+(6+688*(v.cost-lo.cost)/(hi.cost-lo.cost||1))+'" cy="'+(6+88*(lo.loss-v.loss)/(lo.loss-hi.loss||1))+'"/>').join('')
+ el('cover').insertAdjacentHTML('beforeend','<b>Hatékony változatok · éves bérköltség → '+eur(lo.cost)+' – '+eur(hi.cost)+' · veszteség ↑ '+eur(hi.loss)+' – '+eur(lo.loss)+'</b><svg viewBox="0 0 700 100"><path d="M6 4 V94 H696" stroke="#73899a" fill="none"/>'+dots+'</svg>')
+ }
+ window.print()
+})
+function saves(){return JSON.parse(localStorage.getItem('ar.saves.1')||'[]')}
+function list(){el('saved').innerHTML=saves().map((s,i)=>'<option value="'+i+'">'+esc(s.title)+' · '+(i+1)+'</option>').join('')}
+action('save',()=>{const a=saves();a.unshift(valid());localStorage.setItem('ar.saves.1',JSON.stringify(a));list();notify('Mentve ezen az eszközön. A mentési panelen töltheted vissza.')})
+action('restore',()=>{let s=saves()[el('saved').selectedIndex];if(!s)throw Error('Nincs mentett forgatókönyv.');show(s)})
+action('json',()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(valid())],{type:'application/json'}));a.download='review-plan.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})
+el('file').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>32000)throw Error();show(JSON.parse(await f.text()))}catch{notify('Érvénytelen forgatókönyvfájl.')}finally{e.target.value=''}}
+const encode=b=>btoa(String.fromCharCode(...new Uint8Array(b))),decode=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0)),utf=new TextEncoder(),text=new TextDecoder()
+action('copy',async()=>{if(location.protocol!=='https:')throw Error('Használj HTTPS-t vagy töltsd le a JSON-fájlt.');await navigator.clipboard.writeText(location.href.split('#')[0]+'#plan='+encode(utf.encode(JSON.stringify(valid()))));notify('Hivatkozás másolva. Csak fiktív adatot ossz meg.')})
+async function cryptKey(secret,salt){
+ if(secret.length<16)throw Error('Adj meg legalább 16 karakteres jelmondatot.')
+ let key=await crypto.subtle.importKey('raw',utf.encode(secret),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},key,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+const random=n=>crypto.getRandomValues(new Uint8Array(n))
+async function seal(s,p){let salt=random(16),iv=random(12);return JSON.stringify([1,encode(salt),encode(iv),encode(await crypto.subtle.encrypt({name:'AES-GCM',iv},await cryptKey(p,salt),utf.encode(JSON.stringify(validate(s)))))])}
+async function unseal(data,p){let [version,salt,iv,b]=JSON.parse(data);if(version!==1)throw Error();return validate(JSON.parse(text.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(iv)},await cryptKey(p,decode(salt)),decode(b)))))}
+function s3url(raw){const u=new URL(raw);if(u.protocol!=='https:'||u.username||u.password||u.port||!/^[-a-z0-9]+\.s3\.[a-z0-9-]+\.amazonaws\.com$/.test(u.hostname)||!u.searchParams.has('X-Amz-Signature'))throw Error('Adj meg regionális, előre aláírt Amazon S3-címet.');return u}
+action('key',async()=>{const key=encode(random(24));await navigator.clipboard.writeText(key);el('secret').value=key;el('cloud').textContent='Jelmondat másolva. Tárold külön.'})
+for(const method of ['put','get'])action(method,async()=>{
+ const url=s3url(el('url').value),p=el('secret').value
+ if(p.length<16)throw Error('Add meg a mentés jelmondatát.')
+ const body=method==='put'?await seal(valid(),p):undefined
+ el('cloud').textContent='Folyamatban…'
+ try{
+ const res=await fetch(url,{method:method.toUpperCase(),body,redirect:'error',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'})
+ if(!res.ok)throw Error()
+ if(method==='get'){if(+res.headers.get('content-length')>64000)throw Error();let data=await res.text();if(data.length>64000)throw Error();show(await unseal(data,p))}
+ el('url').value='';el('secret').value='';el('cloud').textContent=body?'Titkosított mentés feltöltve. Az aláírt GET-címet külön oszd meg.':'Mentés visszaállítva.'
+ }catch{throw Error('Ellenőrizd a jelmondatot, a lejáratot, a műveletet és az S3 CORS-beállításait.')}
+})
+function simulateYears(s,n=10000,seed=74219){
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed+.5)/4294967296}
+ function count(N,p){
+  if(p===0)return 0
+  if(p>.5)return N-count(N,1-p)
+  if(N*p<40){
+   const log=Math.log1p(-p)
+   let pos=0,k=0
+   while((pos+=1+Math.floor(Math.log(rand())/log))<=N)k++
+   return k
+  }
+  const z=Math.sqrt(-2*Math.log(rand()))*Math.cos(2*Math.PI*rand())
+  return Math.min(N,Math.max(0,Math.round(N*p+Math.sqrt(N*p*(1-p))*z)))
+ }
+ const rows=s.rows.filter(r=>!r[7]&&!r[8]&&r[5]&&r[6])
+ const values=Array.from({length:n},()=>rows.reduce((v,r)=>v+r[5]*count(r[2]*s.days,r[6]/100),0)).sort((a,b)=>a-b)
+ const at=q=>values[Math.ceil(q*n)-1]
+ return {values,mean:values.reduce((a,b)=>a+b)/n,p50:at(.5),p95:at(.95),p99:at(.99)}
+}
+const prompts=[
+ ['Felelősség',20,'Ki hagyhatja jóvá az ügynök feladatkörének változását?','Jelölj ki felelőst, és rögzítsd a jóváhagyási határokat.'],
+ ['Hozzáférés',20,'Hogyan vizsgáljátok felül az ügynökök jogosultságait?','Adj egyedi azonosítókat, és negyedévente vizsgáld felül a jogosultságokat.'],
+ ['Adatok',25,'Hogyan felügyelitek az érzékeny adatok exportját?','Határozd meg a védett adatokat, és teszteld a címzettek ellenőrzését.'],
+ ['Üzemeltetés',15,'Hogyan észlelitek és állítjátok le a kockázatos műveleteket?','Gyakoroljátok az eszkalációt és a leállítást.'],
+ ['FinOps',10,'Hogyan mértek költséget és üzleti értéket?','Határozz meg időkeretet, mérd a ráfordítást és a veszteséget.'],
+ ['HR',10,'Hogyan képzitek az ellenőröket?','Szimuláljatok egy esetet, és rögzítsétek a döntéseket.']]
+const levels=['Nincs válasz','Hiányzik','Informális','Dokumentált','Tesztelt']
+let baselinePlan,selectedCell=null
+el('questions').innerHTML=prompts.map(([l,w,q],i)=>'<label><b>'+l+' · '+w+'%</b><span>'+q+'</span><select id="q'+i+'" aria-label="'+l+' felkészültség">'+levels.map((x,j)=>'<option value="'+j+'">'+x+'</option>').join('')+'</select></label>').join('')
+function readiness(s){
+ const a=s.answers,done=a.filter(Boolean).length
+ const score=a.reduce((n,x,i)=>n+Math.max(0,x-1)*prompts[i][1]/3,0)
+ el('score').textContent=done===6?Math.round(score)+' / 100':done+' / 6 válasz'
+ const gaps=prompts.map(([l,w,q,t],i)=>({l,t,v:w*(4-a[i]),x:a[i]})).filter(g=>g.x&&g.x<4).sort((a,b)=>b.v-a.v)
+ el('nextSteps').textContent=gaps.length?'Első teendő · '+gaps[0].t:done===6?'Őrizd meg a dokumentációt, és ütemezz újabb tesztet.':'A felkészültség kiszámításához válaszolj mind a hat kérdésre.'
+}
+function mapRisk(s){
+ const bins=Array.from({length:16},()=>[])
+ s.rows.forEach(r=>{
+ if(r[8]&&!el('include').checked)return
+ const x=+(r[6]>=.01)+(r[6]>=.1)+(r[6]>=1),y=+(r[5]>=100)+(r[5]>=1000)+(r[5]>=10000)
+ bins[4*y+x].push(r)
+ })
+ const labels=['< 100 €','100–999 €','1 000–9 999 €','10 000 €+'],chance=['<0,01%','0,01–<0,1%','0,1–<1%','≥1%']
+ let out=''
+ for(let y=3;y>=0;y--){
+ out+='<small>'+labels[y]+'</small>'
+ for(let x=0;x<4;x++){
+ let i=y*4+x,b=bins[i]
+ out+='<button type="button" aria-label="'+esc(labels[y]+' / '+chance[x]+' / '+b.length+' eseménytípus')+'" data-cell="'+i+'" style="background:'+(b.length?['#c2f0e2','#a1e1ce','#f6e5ae','#ffd697','#ffbe98','#ffafa7','#ff9186'][x+y]:'#edf3f5')+'" '+(b.length?'':'disabled')+'>'+ (b.length||'–')+'</button>'
+ }}
+ el('matrix').innerHTML=out+'<span></span>'+chance.map(x=>'<small>'+x+'</small>').join('')
+ const group=bins[selectedCell]||[]
+ el('focusRisk').textContent=group.length?group.map(r=>r[0]+' / '+r[1]+' · '+num(r[2])+' naponta · '+(r[8]?'ellenőrzött':eur(r[2]*r[5]*r[6]*s.days/100)+' éves kitettség')).join(' • '):bins.flat().length+' eseménytípus. A szín a súlyosságot jelöli, nem a teljes veszteséget.'
+}
+function comparePlan(s,c,all){
+ if(!baselinePlan)baselinePlan=structuredClone(s)
+ const b=compute(baselinePlan).current
+ el('baseline').textContent='Kiindulás · '+baselinePlan.title+' · '+num(baselinePlan.budget)+' óra/nap. Sötétkék = kiinduló, türkiz = jelenlegi.'
+ el('slider').max=Math.max(1,s.budget,Math.ceil(all.min/60))
+ el('slider').value=s.budget
+ el('budgetLabel').textContent=num(s.budget)+' óra/nap · Az ellenőrzések módosításához alkalmazd a fenti javaslatot.'
+ el('delta').innerHTML=[['Ellenőrzés éves költsége',b.cost,c.cost,eur],['Éves kitettség',b.loss,c.loss,eur],['Ellenőri FTE',b.fte,c.fte,num]].map(([l,x,y,f])=>{
+ const max=Math.max(x,y,1)
+ return '<div><b>'+l+'</b><p>'+f(x)+' → '+f(y)+'</p><div class="line" style="width:'+100*x/max+'%"></div><div class="line teal" style="width:'+100*y/max+'%"></div><small>Változás '+(y>x?'+':'')+f(y-x)+'</small></div>'
+ }).join('')
+}
+function frontier(items){
+ let low=Infinity
+ return items.slice().sort((a,b)=>a.cost-b.cost||a.loss-b.loss||a.left-b.left).filter(x=>{
+ if(x.loss>=low)return false
+ low=x.loss
+ return true
+ })
+}
+function tradeoffs(s,base,c,items){
+ const list=frontier(items),box=el('trade')
+ box.textContent=''
+ if(!list.length)return
+ box.innerHTML='<h3>Éves bérköltség és várható veszteség</h3><div id="axis"></div><div id="curve"></div><select id="pick" aria-label="Hatékony változatok"></select> <button type="button" id="usePoint">Kiválasztott szabály alkalmazása</button><p id="preview"></p><label>Veszteségi forgatókönyv <input type="range" min="0" max="300" step="5" value="100" id="stress"></label><p aria-live="polite" id="roi"></p><small>Viszonyítási alap a kötelező ellenőrzések költsége. A modell szerint az ellenőrzés minden becsült kárt megelőz. A csúszka csak ezt a becslést módosítja.</small>'
+ const first=list[0],last=list[list.length-1],pick=el('pick'),curve=el('curve')
+ el('axis').textContent='Bérköltség → '+eur(first.cost)+' – '+eur(last.cost)+' · Veszteség ↑ '+eur(last.loss)+' – '+eur(first.loss)
+ list.forEach((p,i)=>{
+ const label=eur(p.cost)+' bérköltség · '+eur(p.loss)+' veszteség'
+ pick.add(new Option(label,i))
+ if(i%Math.ceil(list.length/60)&&p!==last)return
+ const b=document.createElement('button')
+ b.type='button';b.title=label;b.setAttribute('aria-label',label);b.dataset.index=i
+ b.style.left=100*(p.cost-first.cost)/(last.cost-first.cost||1)+'%'
+ b.style.bottom=100*(p.loss-last.loss)/(first.loss-last.loss||1)+'%'
+ b.onclick=()=>{pick.value=i;update()}
+ curve.appendChild(b)
+ })
+ pick.value=Math.max(0,list.findIndex(x=>x.mask===c.mask))
+ function update(){
+ const p=list[+pick.value],extra=p.cost-base.cost,saved=base.loss-p.loss,k=+el('stress').value
+ for(const b of curve.children)b.setAttribute('aria-pressed',String(b.dataset.index===pick.value))
+ el('preview').textContent='Előnézet · '+(s.rows.filter((r,i)=>p.mask&1<<i).map(r=>r[1]).join(' • ')||'Nincs felfüggesztés')+' · '+num(p.min/60)+' óra/nap · '+num(p.left)+' pont'
+ el('roi').textContent=k+'% veszteségbecslés · Éves nettó előny '+eur(saved*k/100-extra)+' · ROI '+(extra?num((saved*k/100-extra)/extra*100)+'%':'n/a')+' · Megtérülési küszöb szorzója '+(saved?num(extra/saved)+'×':'n/a')
+ }
+ pick.oninput=el('stress').oninput=update
+ el('usePoint').onclick=()=>show({...s,rows:s.rows.map((r,i)=>[...r.slice(0,8),Number(Boolean(list[+pick.value].mask&1<<i))])})
+ update()
+}
+function insights(s,c,all){
+ comparePlan(s,c,all);mapRisk(s);readiness(s)
+ el('simulation').textContent='Várható éves veszteség · '+eur(c.loss)+'. A tartomány becsléséhez futtasd a modellt.'
+}
+el('slider').oninput=()=>{el('budget').value=el('slider').value}
+el('matrix').onclick=e=>{if(state&&e.target.dataset.cell!==undefined){selectedCell=+e.target.dataset.cell;mapRisk(state)}}
+action('pin',()=>{baselinePlan=structuredClone(valid());refresh()})
+action('undoPlan',()=>{if(baselinePlan)show(baselinePlan)})
+action('run',()=>{
+ const s=valid(),{values,mean,p50,p95,p99}=simulateYears(s)
+ const lo=values[0],hi=values.at(-1),bins=Array(20).fill(0)
+ for(const v of values)bins[Math.min(19,Math.floor(20*(v-lo)/(hi-lo||1)))]++
+ const width=(hi-lo)/20
+ el('simulation').innerHTML='<div class="hist">'+bins.map((x,i)=>'<div title="'+eur(lo+width*i)+' – '+eur(lo+width*(i+1))+' · '+x+' próba" style="height:'+100*x/Math.max(...bins)+'%"></div>').join('')+'</div><div class="flex"><small>'+eur(lo)+'</small><small>'+eur(hi)+'</small></div><p>Átlag '+eur(mean)+' · Medián '+eur(p50)+'</p><b>P95 '+eur(p95)+'　 P99 '+eur(p99)+'</b><p>A szimulált évek 95%-ában a veszteség legfeljebb ennyi volt: '+eur(p95)+'.</p>'
+})
+
+example(0)
+try{list()}catch{notify('A helyi tárhely nem érhető el. Exportálj JSON-fájlba.')}
+if(location.hash.startsWith('#plan=')){try{if(location.hash.length>32000)throw Error();show(JSON.parse(text.decode(decode(location.hash.slice(6)))));history.replaceState(null,'',location.pathname)}catch{notify('A terv nem nyitható meg. Ellenőrizd a hivatkozást.')}}
+const workspaceConfig={endpoint:'',publishableKey:''}
+if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
+ const cfg=workspaceConfig
+ if(new URL(cfg.endpoint).protocol!=='https:')throw Error('HTTPS szükséges')
+ el('team').hidden=false
+ let members=[],plans=[],session=0
+ const logTeam=t=>el('teamMessage').textContent=t
+ async function request(path,data,token){
+ const headers={apikey:cfg.publishableKey}
+ if(token)headers.Authorization='Bearer '+token
+ if(data)headers['Content-Type']='application/json'
+ if(['/rest/ar_plans','/rest/ar_decisions'].includes(path))headers.Prefer='return=representation'
+ const res=await fetch(cfg.endpoint+path,{method:data?'POST':'GET',headers,credentials:token?'omit':'include',body:data?JSON.stringify(data):undefined,redirect:'error',cache:'no-store'})
+ if(!res.ok)throw Error('Sikertelen kérés. Ellenőrizd a munkamenetet és a jogosultságokat.')
+ return res.status===204?null:res.json()
+ }
+ async function api(path,data){
+ const {token}=await request('/auth/token')
+ if(!token)throw Error('Jelentkezz be újra.')
+ return request('/rest/'+path,data,token)
+ }
+ function resetReview(){
+ loadedVersion=null
+ el('history').textContent=''
+ el('review').hidden=true
+ el('reason').value=''
+ }
+ function renderReview(){
+ resetReview()
+ const p=plans[el('versions').selectedIndex]
+ if(!p)return
+ const d=p.ar_decisions
+ el('history').textContent='Kiválasztott verzió '+p.id+' · '+p.author_id+' · '+p.created_at+' · '+(d?({approved:'jóváhagyva',rejected:'elutasítva'})[d.outcome]+' elbíráló: '+d.reviewer_id+' · '+d.decided_at+' · '+d.reason:'Döntésre vár')
+ }
+ el('versions').onchange=renderReview
+ function clearTeam(){
+ resetReview()
+ session++;plans=[];members=[];el('teams').innerHTML='';el('versions').innerHTML=''
+ el('shared').hidden=true;el('signinBox').hidden=false;el('pass').value=''
+ }
+ async function versions(){
+ resetReview()
+ const id=++session
+ const m=members[el('teams').selectedIndex]
+ plans=[];el('versions').innerHTML='';el('pushPlan').disabled=true;el('openPlan').disabled=true
+ if(!m)return
+ const result=await api('ar_plans?select=id,author_id,created_at,plan,ar_decisions(outcome,reviewer_id,decided_at,reason)&workspace=eq.'+encodeURIComponent(m.workspace)+'&order=created_at.desc&limit=50')
+ if(session!==id)return
+ plans=result.map(p=>({...p,ar_decisions:Array.isArray(p.ar_decisions)?p.ar_decisions[0]:p.ar_decisions}))
+ el('versions').innerHTML=plans.map(x=>'<option>'+esc((({approved:'jóváhagyva',rejected:'elutasítva'})[x.ar_decisions?.outcome]||'függőben')+' · '+x.created_at+' · '+x.plan.title)+'</option>').join('')
+ el('pushPlan').disabled=m.access_level!=='editor';el('openPlan').disabled=!plans.length
+ renderReview()
+ logTeam(plans.length+' mentés érhető el. A legutóbbi 50 látható.')
+ }
+ function teamAction(id,fn){el(id).onclick=async()=>{
+ try{logTeam('Folyamatban…');await fn()}catch(e){logTeam('A művelet sikertelen. Ellenőrizd a jogosultságot és a munkamenetet.')}
+ }}
+ teamAction('login',async()=>{
+ const password=el('pass').value;clearTeam()
+ await request('/auth/sign-in/email',{email:el('email').value,password})
+ el('signinBox').hidden=true;el('shared').hidden=false
+ members=await api('ar_members?select=workspace,access_level,ar_organizations(name)')
+ el('teams').innerHTML=members.map(m=>'<option>'+esc((m.ar_organizations?.name||m.workspace)+' · '+({viewer:'Megtekintő',reviewer:'Jóváhagyó',editor:'Szerkesztő'})[m.access_level])+'</option>').join('')
+ if(!members.length)return logTeam('Nincs munkaterületed. Keresd a rendszergazdát.')
+ await versions()
+ })
+ teamAction('reloadPlans',versions)
+ el('teams').onchange=el('reloadPlans').onclick
+ teamAction('pushPlan',async()=>{
+ const m=members[el('teams').selectedIndex]
+ if(m?.access_level!=='editor')throw Error()
+ const result=await api('ar_plans',{workspace:m.workspace,plan:valid()})
+ if(!result?.length)throw Error()
+ await versions()
+ })
+ teamAction('openPlan',()=>{const p=plans[el('versions').selectedIndex]
+ show(p.plan)
+ renderReview()
+ if(!state)throw Error()
+ loadedVersion=p.id
+ el('review').hidden=!!p.ar_decisions||members[el('teams').selectedIndex]?.access_level!=='reviewer'
+ logTeam('Verzió betöltve.')})
+ for(const [button,outcome] of [['approve','approved'],['reject','rejected']])teamAction(button,async()=>{
+ const p=plans[el('versions').selectedIndex]
+ const reason=el('reason').value.trim()
+ if(!reason)return logTeam('Indokold a döntést.')
+ if(!p||loadedVersion!==p.id||p.ar_decisions||members[el('teams').selectedIndex]?.access_level!=='reviewer')throw Error()
+ if(!confirm('Döntés: '+(outcome==='approved'?'jóváhagyás':'elutasítás')+' ehhez: '+p.plan.title+' · '+p.id+'?'))return logTeam('Megszakítva.')
+ const id=session
+ resetReview()
+ await api('ar_decisions',{plan_id:p.id,outcome,reason})
+ if(session===id)await versions()
+ })
+ teamAction('logout',async()=>{clearTeam();example(0);baselinePlan=structuredClone(state);refresh();await request('/auth/sign-out',{});logTeam('Kijelentkeztél.')})
+}
+el('langSwitch').onclick=e=>{
+ try{
+ const draft={current:read(),base:baselinePlan,template:el('template').selectedIndex}
+ draft.defaults=[draft.current,draft.base].map(plan=>templates.findIndex((rows,i)=>
+ plan.title===el('template').options[i].text+' · Ellenőrzési terv'&&plan.rows.length===rows.length&&
+ rows.every((r,j)=>r[0]===plan.rows[j][0]&&r[1]===plan.rows[j][1])))
+ sessionStorage.setItem('ar.language',JSON.stringify(draft))
+ e.currentTarget.hash='language'
+ }catch{e.preventDefault();notify('Nyelvváltás előtt ellenőrizd az adatokat, és engedélyezd a munkamenet-tárolást.')}
+}
+if(location.hash==='#language'){
+ try{
+ const draft=JSON.parse(sessionStorage.getItem('ar.language'))
+ sessionStorage.removeItem('ar.language')
+ if(draft){
+ for(const [k,plan] of [draft.current,draft.base].entries()){
+ const i=draft.defaults?.[k]
+ if(templates[i]&&plan.rows.length===templates[i].length){
+ plan.title=el('template').options[i].text+' · Ellenőrzési terv'
+ plan.rows.forEach((row,j)=>row.splice(0,2,...templates[i][j].slice(0,2)))
+ }
+ }
+ baselinePlan=validate(draft.base)
+ el('template').selectedIndex=draft.template
+ show(draft.current)
+ }
+ }catch{notify('Érvénytelen forgatókönyvfájl.')}
+ history.replaceState(null,'',location.pathname)
+}
+</script></html>
