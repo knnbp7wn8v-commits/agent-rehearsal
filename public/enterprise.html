@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Agent Rehearsal | Enterprise</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Agent Rehearsal | Enterprise</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff4f6;color:#10293b;font:15px/1.5 system-ui}header{background:#0b2435;color:white}main,nav{max-width:1370px;margin:auto;padding:22px 4%}nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#7eeed7}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1px}h2{font-size:20px}button,input,select{background:white;border:1px solid #becfd6;color:inherit;padding:9px;border-radius:8px;font:inherit;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#008573}button:disabled{opacity:.55;cursor:default}.primary{background:#06695e;color:white}section,article,details{background:white;padding:19px;border:1px solid #dae5e8;border-radius:15px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}label,small,summary{font-size:13px;font-weight:600}summary{cursor:pointer;font-size:17px}label input:not([type=checkbox]){width:100%;display:block;margin-top:5px}input[type=checkbox]{accent-color:#077261;width:19px;height:19px}article{margin:0;overflow-wrap:anywhere}article b{display:block;font-size:clamp(20px,2vw,29px);letter-spacing:-.7px}article:first-child{background:#103347;color:white}article:first-child b{color:#86f1d8}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px 6px;border-bottom:1px solid #dfe8eb;text-align:right}th{font-size:12px;color:#516779}td:first-child,th:first-child{text-align:left}td input{width:85px}td .name{width:145px}tr.chosen{background:#e2f8f2}#note,#status:not(:empty){padding:12px;background:#dff7f0;color:#125548;border-radius:9px;margin:12px 0}.warn,#note.warn{background:#ffefd9;color:#904013}meter{width:100%;display:block}#report{display:none}details p,section p{font-size:14px;color:#476174;margin-top:10px}button,select{margin:3px 0}input:invalid{outline:2px solid #bd4438}footer{padding:24px 0}#title{font-size:19px;font-weight:bold;width:320px}#status{overflow-wrap:anywhere}#events td{padding:6px 3px}
 @media(max-width:650px){section,article{padding:12px}.grid{grid-template-columns:1fr 1fr}td{min-width:76px}#events td:first-child{min-width:132px}button{font-size:14px}}
@@ -34,7 +34,13 @@ html{scroll-behavior:smooth}.subnav{display:flex;flex-wrap:wrap;gap:8px;margin:1
 <div id="report"></div>
 <details id="team" hidden><summary>Team workspace</summary>
 <p>Snapshots are visible to all members. Only editors can append versions. Use fictional data. Local saves and links are separate from sign-out.</p>
-<div id="signinBox"><label>Work email<input type="email" autocomplete="username" id="email"></label><label>Password<input type="password" id="pass" autocomplete="current-password"></label><button id="login">Sign in</button></div>
+<div id="signinBox"><label>Work email<input type="email" autocomplete="username" id="email"></label><label>Password<input type="password" id="pass" autocomplete="current-password"></label><button id="login">Sign in</button> <button id="requestReset" type="button">Set or reset password</button></div>
+<form id="newCredentials" hidden>
+<h2>Set your password</h2>
+<label>New password (12–128 characters)<input type="password" id="newPass" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+<label>Confirm password<input type="password" id="repeatPass" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+<button id="finishReset" type="submit">Save password</button> <button id="cancelReset" type="button">Back to sign in</button>
+</form>
 <div id="shared" hidden><select id="teams" aria-label="Workspace"></select><button id="reloadPlans">Refresh</button><button id="logout">Sign out</button><br><select id="versions" aria-label="Version"></select><button id="openPlan" disabled>Load snapshot</button><button id="pushPlan" disabled>Share new version</button>
 <p id="history" style="overflow-wrap:anywhere"></p>
 <fieldset id="review" hidden><legend>Independent review</legend>
@@ -382,6 +388,48 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  function teamAction(id,fn){el(id).onclick=async()=>{
  try{logTeam('Working…');await fn()}catch(e){logTeam('Could not complete the request. Check access and session status.')}
  }}
+ const box=el('newCredentials')
+ const params=new URLSearchParams(location.search)
+ let resetToken=params.get('token')
+ if(params.has('token')||params.has('error')){
+ history.replaceState(null,'',location.pathname)
+ el('team').open=true
+ if(resetToken){
+ box.hidden=false
+ el('signinBox').hidden=true
+ el('newPass').focus()
+ }else logTeam('Invalid or expired link. Request a new one.')
+ el('team').scrollIntoView?.()
+ }
+ function closeReset(){
+ resetToken=null
+ box.reset()
+ box.hidden=true
+ el('signinBox').hidden=false
+ el('email').focus()
+ }
+ el('cancelReset').onclick=closeReset
+ teamAction('requestReset',async()=>{
+ const email=el('email').value.trim()
+ if(!email||!el('email').checkValidity())return logTeam('Enter your work email.')
+ el('requestReset').disabled=true
+ try{
+ await request('/auth/request-password-reset',{email,redirectTo:location.origin+location.pathname})
+ logTeam('If your account exists, check your inbox for the password link.')
+ }finally{el('requestReset').disabled=false}
+ })
+ box.onsubmit=async e=>{
+ e.preventDefault()
+ if(!resetToken||el('finishReset').disabled)return
+ if(el('newPass').value!==el('repeatPass').value)return logTeam('Passwords do not match.')
+ el('finishReset').disabled=true
+ try{
+ await request('/auth/reset-password',{token:resetToken,newPassword:el('newPass').value})
+ closeReset()
+ logTeam('Password saved. Sign in with your new password.')
+ }catch{box.reset();logTeam('Could not save password. Check the link or request a new one.')}
+ finally{el('finishReset').disabled=false}
+ }
  teamAction('login',async()=>{
  const password=el('pass').value;clearTeam()
  await request('/auth/sign-in/email',{email:el('email').value,password})
