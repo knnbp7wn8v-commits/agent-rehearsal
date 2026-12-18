@@ -28,6 +28,16 @@ window.workspaceBoard = function(root, plans, selected, calculate, money, number
   meter.value=count
   meter.setAttribute('aria-label',label)
  }
+ const decided=plans.filter(p=>p.ar_decisions)
+ const hours=decided.map(p=>(Date.parse(p.ar_decisions.decided_at)-Date.parse(p.created_at))/3600000).filter(x=>Number.isFinite(x)&&x>=0)
+ const overdue=plans.filter(p=>!p.ar_decisions&&Date.now()-Date.parse(p.created_at)>=86400000)
+ const summary=add(root,'div','')
+ summary.className='counts'
+ for(const [title,value] of [
+  [t('Pending for 24h or more','Legalább 24 órája függőben'),overdue.length],
+  [t('Approval rate among decisions','Jóváhagyások aránya a döntések között'),decided.length?Math.round(100*decided.filter(p=>result(p)==='approved').length/decided.length)+'%':'—'],
+  [t('Mean decision time (h)','Átlagos döntési idő (óra)'),hours.length?(hours.reduce((a,b)=>a+b,0)/hours.length).toLocaleString(hu?'hu-HU':'en-GB',{maximumFractionDigits:1}):'—']
+ ])add(add(summary,'div',title),'strong',String(value))
  const current=plans[selected]
  if(!current)return
  const notice=add(root,'p','')
@@ -60,6 +70,23 @@ window.workspaceBoard = function(root, plans, selected, calculate, money, number
  const audit=add(root,'details','')
  audit.open=!!expanded
  add(audit,'summary',t('Version and decision log','Verziók és döntések naplója'))
+ const download=add(audit,'button',t('Export audit log (CSV)','Auditnapló letöltése (CSV)'))
+ download.type='button'
+ download.onclick=()=>{
+  const header=hu?['Idő (UTC)','Verzióazonosító','Cím','Esemény','Felhasználó','Indoklás']:['Time (UTC)','Version ID','Title','Event','Actor','Reason']
+  const rows=events.map(([time,p,action,actor,reason])=>[new Date(time).toISOString(),p.id,p.plan?.title,action,actor,reason])
+  const field=value=>{
+   let s=String(value??'').replace(/[\r\n\t]/g,' ')
+   if(/^\s*[=+@-]/.test(s))s="'"+s
+   return '"'+s.replaceAll('"','""')+'"'
+  }
+  const csv=[header,...rows].map(row=>row.map(field).join(';')).join('\r\n')
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}))
+  link.download='agent-rehearsal-audit-'+new Date().toISOString().slice(0,10)+'.csv'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+ }
  const list=add(audit,'ol','')
  const events=[]
  for(const p of plans){
@@ -87,7 +114,9 @@ window.workspaceAdmin = async function(root,target,api,active) {
  }
  const error=t('Check permissions and refresh the workspace.','Ellenőrizd a jogosultságokat, majd frissítsd a munkaterületet.')
  async function refresh(message){
-  const rows=await api('rpc/ar_roster',{target})
+  let rows
+  try{rows=await api('rpc/ar_member_directory',{target})}
+  catch{rows=await api('rpc/ar_roster',{target})}
   if(!active())return
   root.replaceChildren()
   if(!Array.isArray(rows)||!rows.length)return
@@ -99,10 +128,11 @@ window.workspaceAdmin = async function(root,target,api,active) {
   const status=add(panel,'p',message)
   status.setAttribute('role','status')
   const group=add(panel,'fieldset','')
-  add(group,'legend',t('Member ID and role','Tagazonosító és szerepkör'))
+  add(group,'legend',t('Email and role · ID if email is unavailable','E-mail és szerepkör · cím hiányában azonosító'))
   for(const row of rows){
    const line=add(group,'div','')
-   const label=add(line,'label',row.uid+' · '+roles[row.role_name])
+   const identity=row.address||row.uid
+   const label=add(line,'label',identity+' · '+roles[row.role_name])
    if(row.protected){
     add(line,'small',t('Administrator','Adminisztrátor'))
     continue
@@ -117,7 +147,7 @@ window.workspaceAdmin = async function(root,target,api,active) {
    save.onclick=async()=>{
     const next=select.value
     if(!active()||group.disabled||next===row.role_name)return
-    if(!confirm(row.uid+'\n'+roles[row.role_name]+' → '+roles[next]+'?'))return
+    if(!confirm(identity+'\n'+roles[row.role_name]+' → '+roles[next]+'?'))return
     group.disabled=true
     status.textContent=t('Saving…','Mentés…')
     try{
@@ -144,7 +174,7 @@ window.invitationPanel=function(panel,target,api,active,roles,t,add){
  for(const key of ['viewer','reviewer','editor'])role.add(new Option(roles[key],key))
  const issue=add(box,'button',t('Create code','Kód létrehozása'))
  const send=api.sendInvite?add(box,'button',t('Send invitation by email','Meghívó küldése e-mailben')):null
- const note=add(box,'p',send?t('Email creates a new code. New accounts require operator setup.','A levélküldés új kódot hoz létre. Új fiókot az üzemeltető hozhat létre.'):t('Send the code privately. No automatic email. New accounts require operator setup.','A kódot külön, biztonságos csatornán add át. Automatikus levél nem indul. Új fiókot az üzemeltető hozhat létre.'))
+ const note=add(box,'p',send?t('An emailed invitation creates the account if needed.','E-mailes meghíváskor szükség esetén automatikusan létrejön a fiók.'):t('Send the code privately. No automatic email. New accounts require operator setup.','A kódot külön, biztonságos csatornán add át. Automatikus levél nem indul. Új fiókot az üzemeltető hozhat létre.'))
  const output=add(box,'output','')
  const list=add(box,'div','')
  const live=()=>active()&&box.isConnected
@@ -204,4 +234,47 @@ window.invitationPanel=function(panel,target,api,active,roles,t,add){
    await pending()
   }catch{note.textContent=failed}finally{issue.disabled=false;if(send)send.disabled=false}
  }
+}
+
+// A read-only poll keeps unsaved changes and review comments intact.
+window.watchDecisions=function(root,plans,member,api,active,refresh){
+ const t=(en,hu)=>document.documentElement.lang==='hu'?hu:en
+ const banner=document.createElement('aside')
+ banner.setAttribute('role','status')
+ banner.hidden=true
+ root.before(banner)
+ const pending=plans.filter(p=>!p.ar_decisions&&p.author_id!==member.member_id)
+ function notify(message){
+  banner.hidden=false
+  banner.textContent=message+' '
+  const button=document.createElement('button')
+  button.type='button'
+  button.textContent=t('Refresh list','Lista frissítése')
+  button.onclick=refresh
+  banner.append(button)
+ }
+ if(member.access_level==='reviewer'&&pending.length)
+  notify(t('Awaiting independent review','Független jóváhagyásra vár')+' · '+pending.length)
+ const original=new Map(plans.map(p=>[p.id,p.ar_decisions?.outcome]))
+ let stopped=false,busy=false
+ const timer=setInterval(async()=>{
+  if(stopped||busy||!active()||document.hidden)return
+  busy=true
+  try{
+   const rows=await api('ar_plans?select=id,author_id,ar_decisions(outcome)&workspace=eq.'+encodeURIComponent(member.workspace)+'&order=created_at.desc&limit=50')
+   if(stopped||!active())return
+   let requests=0,decisions=0
+   for(const p of rows){
+    const d=Array.isArray(p.ar_decisions)?p.ar_decisions[0]:p.ar_decisions
+    if(!original.has(p.id)&&!d&&member.access_level==='reviewer'&&member.member_id!==p.author_id)requests++
+    if(d&&p.author_id===member.member_id&&!original.get(p.id))decisions++
+   }
+   if(requests||decisions){
+    notify([requests?t('New review requests','Új jóváhagyási kérések')+' · '+requests:'',decisions?t('New decisions on your versions','Új döntések a verzióidról')+' · '+decisions:''].filter(Boolean).join(' / '))
+    clearInterval(timer)
+   }
+  }catch{if(!stopped&&active())notify(t('Update check failed.','Az értesítések ellenőrzése sikertelen.'))}
+  finally{busy=false}
+ },60000)
+ return ()=>{stopped=true;clearInterval(timer);banner.remove()}
 }

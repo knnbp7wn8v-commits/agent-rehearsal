@@ -22,6 +22,7 @@ async function run(){
     if(path==='/auth/sign-in/email')return {}
     const rows=async(sql,args=[])=> (await tx.query(sql,args)).rows
     if(path==='/rest/ar_members')return rows('select * from ar_members')
+    if(path==='/rest/rpc/ar_member_directory')return rows('select * from ar_member_directory($1)',[body.target])
     if(path==='/rest/rpc/ar_roster')return rows('select * from ar_roster($1)',[body.target])
     if(path==='/rest/ar_decisions')return rows('insert into ar_decisions(plan_id,outcome,reason) values ($1,$2,$3) returning *',[body.plan_id,body.outcome,body.reason])
     assert.equal(path,'/rest/ar_plans')
@@ -49,6 +50,8 @@ async function run(){
  assert.match(a('history').textContent,/jóváhagyva/)
  assert.match(a('board').textContent,/Independent test/)
  assert.deepEqual((await db.query('select author_id,reviewer_id from ar_plans join ar_decisions on plan_id=id')).rows,[{author_id:'writer',reviewer_id:'reader'}])
+ a('board').ownerDocument.defaultView.close()
+ b('board').ownerDocument.defaultView.close()
  await db.close()
  console.log('HU editor → EN reviewer → HU audit passed with PostgreSQL RLS and mock transport')
 }

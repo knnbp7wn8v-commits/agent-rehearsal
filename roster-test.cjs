@@ -14,7 +14,7 @@ async function run(lang){
    assert.equal(args.requested,'viewer')
    return 'a'.repeat(64)
   }
-  if(path==='rpc/ar_roster')return [{uid:'manager',protected:true,role_name:'viewer'},{uid:'subject',protected:false,role_name:role}]
+  if(path==='rpc/ar_member_directory')return [{uid:'manager',protected:true,role_name:'viewer'},{uid:'subject',address:'member@example.org',protected:false,role_name:role}]
   assert.equal(path,'rpc/ar_change_member')
   assert.equal(args.subject_id,'subject')
   assert.equal(args.previous_role,role)
@@ -23,6 +23,7 @@ async function run(lang){
  }
  await w.workspaceAdmin(root,'test',api,()=>active)
  assert.equal(root.querySelectorAll('fieldset select').length,1)
+ assert.match(root.querySelector('fieldset').textContent,/member@example.org/)
  root.querySelector('details details').open=true
  root.querySelector('input').value='member@example.org'
  await root.querySelector('details details button').onclick()

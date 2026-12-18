@@ -18,7 +18,7 @@ async function run(hu){
  ar_decisions:[{outcome:'approved',reason:'<img src=y>',reviewer_id:'independent',decided_at:'2026-12-18T11:00Z'}]}]
  await el('login').onclick()
  const board=el('board')
- assert.deepEqual([...board.querySelectorAll('.counts strong')].map(e=>e.textContent),['1','1','0'])
+ assert.deepEqual([...board.querySelectorAll('.counts:first-of-type strong')].map(e=>e.textContent),['1','1','0'])
  assert(board.textContent.replace(/[^0-9+]/g,'').includes('+25000'))
  assert(board.textContent.includes(hu?'Éves kitettség':'Annual exposure'))
  assert.equal(board.querySelectorAll('li').length,3)

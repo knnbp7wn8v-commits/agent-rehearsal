@@ -34,7 +34,7 @@ html{scroll-behavior:smooth}.subnav{display:flex;flex-wrap:wrap;gap:8px;margin:1
 <div id="report"></div>
 <details id="team" hidden><summary>Csapatmunka</summary>
 <p>A mentett változatokat minden tag látja. Újat csak szerkesztő adhat hozzá. Használj fiktív adatokat. Kijelentkezés után a helyi mentések és a hivatkozások megmaradnak.</p>
-<div id="signinBox"><label>Munkahelyi e-mail<input type="email" autocomplete="username" id="email"></label><label>Jelszó<input type="password" id="pass" autocomplete="current-password"></label><button id="login">Belépés</button> <button id="requestReset" type="button">Jelszó beállítása vagy visszaállítása</button></div>
+<div id="signinBox"><p id="inviteHelp" hidden></p><label>Munkahelyi e-mail<input type="email" autocomplete="username" id="email"></label><label>Jelszó<input type="password" id="pass" autocomplete="current-password"></label><button id="login">Belépés</button> <button id="requestReset" type="button">Jelszó beállítása vagy visszaállítása</button></div>
 <form id="newCredentials" hidden>
 <h2>Jelszó beállítása</h2>
 <label>Új jelszó (12–128 karakter)<input type="password" id="newPass" required minlength="12" maxlength="128" autocomplete="new-password"></label>
@@ -386,7 +386,9 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  el('joinLabel').textContent=isHu?'Meghívás elfogadása':'Accept invitation'
  el('inviteCode').setAttribute('aria-label',isHu?'Meghívókód':'Invitation code')
  el('joinTeam').textContent=isHu?'Csatlakozás':'Join workspace'
+ let stopUpdates=()=>{}
  function clearTeam(){
+ stopUpdates()
  el('inviteCode').value=''
  resetReview()
  el('roster').replaceChildren();el('board').replaceChildren()
@@ -394,6 +396,7 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  el('shared').hidden=true;el('signinBox').hidden=false;el('pass').value=''
  }
  async function versions(){
+ stopUpdates()
  resetReview()
  const id=++session
  const m=members[el('teams').selectedIndex]
@@ -403,6 +406,7 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  if(session!==id)return
  void window.workspaceAdmin?.(el('roster'),m.workspace,api,()=>session===id)
  plans=result.map(p=>({...p,ar_decisions:Array.isArray(p.ar_decisions)?p.ar_decisions[0]:p.ar_decisions}))
+ stopUpdates=window.watchDecisions?.(el('board'),plans,m,api,()=>session===id,()=>el('reloadPlans').click())||(()=>{})
  el('versions').innerHTML=plans.map(x=>'<option>'+esc((({approved:'jóváhagyva',rejected:'elutasítva'})[x.ar_decisions?.outcome]||'függőben')+' · '+x.created_at+' · '+(x.plan?.title||'—'))+'</option>').join('')
  el('pushPlan').disabled=m.access_level!=='editor';el('openPlan').disabled=!plans.length
  renderReview()
@@ -419,7 +423,10 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
   el('team').open=true
   if(/^[a-f0-9]{64}$/.test(value)&&!location.search){
    invitation=value
-   logTeam(isHu?'Lépj be a meghívott címmel, majd válaszd a Csatlakozás gombot. Első belépéshez kérj jelszóbeállító levelet, majd térj vissza erre a lapra.':'Sign in with the invited address, then choose Join workspace. For first access, request a password setup email and return to this tab.')
+   const help=el('inviteHelp')
+   help.hidden=false
+   help.textContent=isHu?'Mestero meghívó · Első alkalommal írd be a meghívott címet, kérj jelszóbeállító levelet, majd térj vissza ide. Ha már van jelszavad, egy lépésben beléphetsz és csatlakozhatsz.':'Mestero invitation · First visit? Enter the invited address, request a password setup email, then return here. Already have a password? Sign in and join in one step.'
+   el('login').textContent=isHu?'Belépés és csatlakozás':'Sign in and join'
   }else logTeam(isHu?'Hibás meghívó. Nyisd meg az eredeti levelet.':'Invalid invitation. Open the original email.')
   el('team').scrollIntoView?.()
   el('email').focus()
@@ -466,18 +473,26 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  finally{el('finishReset').disabled=false}
  }
  teamAction('login',async()=>{
+ if(el('login').disabled)return
+ el('login').disabled=true
  const password=el('pass').value;clearTeam()
+ try{
  await request('/auth/sign-in/email',{email:el('email').value,password})
+ }finally{el('login').disabled=false}
  el('signinBox').hidden=true;el('shared').hidden=false
- const loginEpoch=session
- await loadTeams()
- if(invitation&&session===loginEpoch){
-  el('joinLabel').parentElement.open=true
-  el('inviteCode').value=invitation
+ if(invitation){
+  const code=invitation
   invitation=''
-  el('joinTeam').focus()
-  logTeam(isHu?'A meghívó betöltve. A tagságot a Csatlakozás gombbal fogadhatod el.':'Invitation loaded. Select Join workspace to accept.')
- }
+  el('inviteHelp').hidden=true
+  el('login').textContent=isHu?'Belépés':'Sign in'
+  const before=session
+  let accepted=false
+  try{accepted=await api('rpc/ar_accept',{secret:code})===true}
+  catch{if(before!==session)return;await loadTeams();if(!el('shared').hidden)logTeam(isHu?'A csatlakozás nem ellenőrizhető. Nyisd meg újra a meghívót.':'Unable to verify membership. Reopen the invitation.');return}
+  if(before!==session)return
+  await loadTeams()
+  if(!el('shared').hidden)logTeam(accepted?(isHu?'Csatlakoztál a Mestero munkaterülethez.':'You joined Mestero.'):(isHu?'Ellenőrizd a tagságod. A meghívó lejárt, már felhasználták vagy más címhez tartozik.':'Check your memberships. The invitation expired, was already used or belongs to another address.'))
+ }else await loadTeams()
  })
  teamAction('joinTeam',async()=>{
  const secret=el('inviteCode').value.trim()
