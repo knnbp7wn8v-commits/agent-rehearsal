@@ -357,7 +357,7 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
   api.sendInvite=async data=>{
    const {token}=await request('/auth/token')
    if(!token)throw Error()
-   const result=await fetch('/api/invitations',{method:'POST',credentials:'omit',redirect:'error',cache:'no-store',
+   const result=await fetch('https://uxhi5tl1th.execute-api.eu-north-1.amazonaws.com/api/invitations',{method:'POST',credentials:'omit',redirect:'error',cache:'no-store',
     headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
     body:JSON.stringify({...data,lang:document.documentElement.lang})})
    if(result.status!==202)throw Error()
