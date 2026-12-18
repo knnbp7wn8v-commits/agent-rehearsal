@@ -353,6 +353,16 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  if(!token)throw Error('Jelentkezz be újra.')
  return request('/rest/'+path,data,token)
  }
+ if(cfg.inviteMail&&location.origin==='https://agent-rehearsal.amplify.app'){
+  api.sendInvite=async data=>{
+   const {token}=await request('/auth/token')
+   if(!token)throw Error()
+   const result=await fetch('/api/invitations',{method:'POST',credentials:'omit',redirect:'error',cache:'no-store',
+    headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:JSON.stringify({...data,lang:document.documentElement.lang})})
+   if(result.status!==202)throw Error()
+  }
+ }
  function resetReview(){
  loadedVersion=null
  el('history').textContent=''

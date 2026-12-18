@@ -143,7 +143,8 @@ window.invitationPanel=function(panel,target,api,active,roles,t,add){
  role.setAttribute('aria-label',t('New role','Új szerepkör'))
  for(const key of ['viewer','reviewer','editor'])role.add(new Option(roles[key],key))
  const issue=add(box,'button',t('Create code','Kód létrehozása'))
- const note=add(box,'p',t('Send the code privately. No automatic email. New accounts require operator setup.','A kódot külön, biztonságos csatornán add át. Automatikus levél nem indul. Új fiókot az üzemeltető hozhat létre.'))
+ const send=api.sendInvite?add(box,'button',t('Send invitation by email','Meghívó küldése e-mailben')):null
+ const note=add(box,'p',send?t('Email creates a new code. New accounts require operator setup.','A levélküldés új kódot hoz létre. Új fiókot az üzemeltető hozhat létre.'):t('Send the code privately. No automatic email. New accounts require operator setup.','A kódot külön, biztonságos csatornán add át. Automatikus levél nem indul. Új fiókot az üzemeltető hozhat létre.'))
  const output=add(box,'output','')
  const list=add(box,'div','')
  const live=()=>active()&&box.isConnected
@@ -171,10 +172,27 @@ window.invitationPanel=function(panel,target,api,active,roles,t,add){
   }catch{if(live())list.textContent=failed}
  }
  box.ontoggle=()=>{if(box.open)pending();else output.textContent=''}
+ if(send)send.onclick=async()=>{
+  if(!live()||!email.value||!email.reportValidity())return
+  const address=email.value.trim(),requested=role.value
+  if(!confirm(address+' · '+roles[requested]+'\n'+t('Replace the old code and email this address?','Lecseréled a korábbi kódot és meghívót küldesz erre a címre?')))return
+  send.disabled=issue.disabled=true
+  output.textContent=note.textContent=''
+  try{
+   await api.sendInvite({target,address,requested})
+   if(live())note.textContent=t('Email accepted for sending. Delivery unconfirmed.','A szolgáltató átvette a levelet. A kézbesítés még nincs megerősítve.')
+  }catch{
+   if(live())note.textContent=t('Sending unconfirmed. Check pending invites before retrying.','A küldés bizonytalan. Újrapróbálkozás előtt ellenőrizd a függő meghívókat.')
+  }finally{
+   if(live()&&box.open)await pending()
+   send.disabled=issue.disabled=false
+  }
+ }
  issue.onclick=async()=>{
   if(!live()||!email.value||!email.reportValidity())return
   const address=email.value.trim(),requested=role.value
   if(!confirm(address+' · '+roles[requested]+'\n'+t('Replace any prior code?','Korábbi kód cseréje?')))return
+  if(send)send.disabled=true
   issue.disabled=true
   output.textContent=''
   try{
@@ -184,6 +202,6 @@ window.invitationPanel=function(panel,target,api,active,roles,t,add){
    note.textContent=address+' · '+roles[requested]+' · '+t('Valid for 48 hours. Copy now and share privately.','48 óráig érvényes. Most másold ki és biztonságosan add át.')
    output.textContent=code
    await pending()
-  }catch{note.textContent=failed}finally{issue.disabled=false}
+  }catch{note.textContent=failed}finally{issue.disabled=false;if(send)send.disabled=false}
  }
 }

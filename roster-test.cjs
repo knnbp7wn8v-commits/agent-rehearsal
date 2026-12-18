@@ -27,6 +27,16 @@ async function run(lang){
  root.querySelector('input').value='member@example.org'
  await root.querySelector('details details button').onclick()
  assert.equal(root.querySelector('output').textContent,'a'.repeat(64))
+ assert.equal(root.querySelectorAll('details details button').length,1)
+ let sent
+ api.sendInvite=async data=>{sent=data}
+ await w.workspaceAdmin(root,'test',api,()=>active)
+ root.querySelector('details details').open=true
+ root.querySelector('input').value='member@example.org'
+ await root.querySelectorAll('details details button')[1].onclick()
+ assert.equal(sent.address,'member@example.org')
+ assert.equal(root.querySelector('output').textContent,'')
+ assert.match(root.textContent,/átvette|accepted for sending/)
  const select=root.querySelector('fieldset select')
  select.value='reviewer'
  select.onchange()
