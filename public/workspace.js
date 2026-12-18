@@ -21,7 +21,12 @@ window.workspaceBoard = function(root, plans, selected, calculate, money, number
  counts.className='counts'
  for(const [key,label] of Object.entries(status)){
   const card=add(counts,'div',label)
-  add(card,'strong',plans.filter(p=>result(p)===key).length)
+  const count=plans.filter(p=>result(p)===key).length
+  add(card,'strong',count)
+  const meter=add(card,'progress','')
+  meter.max=plans.length
+  meter.value=count
+  meter.setAttribute('aria-label',label)
  }
  const current=plans[selected]
  if(!current)return
@@ -90,6 +95,7 @@ window.workspaceAdmin = async function(root,target,api,active) {
   panel.open=!!message
   add(panel,'summary',t('Manage members','Tagok kezelése')+' · '+rows.length)
   add(panel,'small',t('Changes affect this workspace only. Administrator accounts are protected.','A módosítás csak erre a munkaterületre érvényes. Az adminisztrátori fiókok védettek.'))
+  window.invitationPanel(panel,target,api,active,roles,t,add)
   const status=add(panel,'p',message)
   status.setAttribute('role','status')
   const group=add(panel,'fieldset','')
@@ -124,4 +130,60 @@ window.workspaceAdmin = async function(root,target,api,active) {
   }
  }
  try{await refresh('')}catch{if(active())root.textContent=t('Member management is unavailable.','A tagkezelés nem érhető el.')}
+}
+
+window.invitationPanel=function(panel,target,api,active,roles,t,add){
+ const box=add(panel,'details','')
+ add(box,'summary',t('Invite a member','Tag meghívása'))
+ const email=add(box,'input','')
+ email.type='email'
+ email.placeholder=t('Work email','Munkahelyi e-mail')
+ email.setAttribute('aria-label',email.placeholder)
+ const role=add(box,'select','')
+ role.setAttribute('aria-label',t('New role','Új szerepkör'))
+ for(const key of ['viewer','reviewer','editor'])role.add(new Option(roles[key],key))
+ const issue=add(box,'button',t('Create code','Kód létrehozása'))
+ const note=add(box,'p',t('Send the code privately. No automatic email. New accounts require operator setup.','A kódot külön, biztonságos csatornán add át. Automatikus levél nem indul. Új fiókot az üzemeltető hozhat létre.'))
+ const output=add(box,'output','')
+ const list=add(box,'div','')
+ const live=()=>active()&&box.isConnected
+ const failed=t('Refresh and check permissions.','Frissítsd az oldalt és ellenőrizd a jogosultságokat.')
+ let seq=0
+ async function pending(){
+  const n=++seq
+  try{
+   const rows=await api('rpc/ar_pending',{target})
+   if(!live()||n!==seq)return
+   list.replaceChildren()
+   for(const row of rows){
+    const line=add(list,'p',row.address+' · '+roles[row.requested]+' · '+new Date(row.deadline).toLocaleString())
+    const cancel=add(line,'button',t('Cancel invite','Meghívás visszavonása'))
+    cancel.onclick=async()=>{
+     if(!live()||!confirm(cancel.textContent+' · '+row.address+'?'))return
+     cancel.disabled=true
+     try{
+      if(await api('rpc/ar_cancel',{target,invitation:row.invite_id})!==true)throw Error()
+      output.textContent=''
+      await pending()
+     }catch{note.textContent=failed}
+    }
+   }
+  }catch{if(live())list.textContent=failed}
+ }
+ box.ontoggle=()=>{if(box.open)pending();else output.textContent=''}
+ issue.onclick=async()=>{
+  if(!live()||!email.value||!email.reportValidity())return
+  const address=email.value.trim(),requested=role.value
+  if(!confirm(address+' · '+roles[requested]+'\n'+t('Replace any prior code?','Korábbi kód cseréje?')))return
+  issue.disabled=true
+  output.textContent=''
+  try{
+   const code=await api('rpc/ar_issue',{target,address,requested})
+   if(!live()||!box.open)return
+   if(!/^[a-f0-9]{64}$/.test(code))throw Error()
+   note.textContent=address+' · '+roles[requested]+' · '+t('Valid for 48 hours. Copy now and share privately.','48 óráig érvényes. Most másold ki és biztonságosan add át.')
+   output.textContent=code
+   await pending()
+  }catch{note.textContent=failed}finally{issue.disabled=false}
+ }
 }

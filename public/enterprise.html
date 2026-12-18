@@ -8,7 +8,7 @@ html{scroll-behavior:smooth}.subnav{display:flex;flex-wrap:wrap;gap:8px;margin:1
 @media print{.subnav{display:none}.split{break-inside:avoid}#matrix button{display:block}*{print-color-adjust:exact}#govern{break-before:page}#report{overflow-wrap:anywhere}}
 #cover{display:none}#curve{border:solid #abc;border-width:0 0 1px 1px;margin:18px;height:165px;position:relative;background:linear-gradient(#edf6f6,white)}#curve button{position:absolute;transform:translate(-50%,50%);border:2px solid white;padding:0;width:16px;height:16px;border-radius:50%;background:#08786b}#curve button[aria-pressed=true]{background:#c44912;z-index:2}#trade select,#goal{max-width:100%}
  @media print{#cover{display:block;break-after:page;padding:12mm;overflow-wrap:anywhere}#trade{display:none!important}#report{break-before:page}#matrix button{display:block!important}#cover svg{width:90%;height:100px}}
- #langSwitch{white-space:nowrap}header nav,header>div{flex-wrap:wrap;gap:8px}article,section{min-width:0;overflow-wrap:anywhere}select{max-width:100%}#board{overflow-wrap:anywhere}#board:empty{display:none}#board .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}#board .counts div{background:#e5f4f1;padding:12px;border-radius:10px;border-top:3px solid #08786b}#board .counts div:first-child{border-color:#b7791f;background:#fff5df}#board .counts div:last-child{border-color:#af4054;background:#fff0f2}#board strong{font-variant-numeric:tabular-nums}#board .counts strong{display:block;font-size:24px}#board small{display:block;color:#435767}#board li{padding:8px;border-bottom:1px solid #ccdce2}#board select{display:block;width:100%}#shared{min-width:0;overflow-wrap:anywhere}@media(max-width:600px){#team button,#team select,#team input,#team textarea{width:100%;margin:4px 0;min-height:44px;font-size:16px}#board .counts{grid-template-columns:1fr}#board .counts strong{float:right;font-size:16px}#board ol{padding-left:22px}}@media print{#board{display:none}}#roster fieldset{min-width:0;border:0;padding:0}#roster fieldset>div{border-top:1px solid #ccdce2;padding:12px 0;display:flex;align-items:center;flex-wrap:wrap;gap:8px}#roster label{flex:1;min-width:0;overflow-wrap:anywhere}#roster select{display:block;width:100%;margin-top:5px}@media print{#roster{display:none}}</style>
+ #langSwitch{white-space:nowrap}header nav,header>div{flex-wrap:wrap;gap:8px}article,section{min-width:0;overflow-wrap:anywhere}select{max-width:100%}#board{overflow-wrap:anywhere}#board:empty{display:none}#board .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}#board .counts div{background:#e5f4f1;padding:12px;border-radius:10px;border-top:3px solid #08786b}#board .counts div:first-child{border-color:#b7791f;background:#fff5df}#board .counts div:last-child{border-color:#af4054;background:#fff0f2}#board strong{font-variant-numeric:tabular-nums}#board .counts strong{display:block;font-size:24px}#board small{display:block;color:#435767}#board li{padding:8px;border-bottom:1px solid #ccdce2}#board select{display:block;width:100%}#shared{min-width:0;overflow-wrap:anywhere}@media(max-width:600px){#team button,#team select,#team input,#team textarea{width:100%;margin:4px 0;min-height:44px;font-size:16px}#board .counts{grid-template-columns:1fr}#board .counts strong{float:right;font-size:16px}#board ol{padding-left:22px}}@media print{#board{display:none}}#roster fieldset{min-width:0;border:0;padding:0}#roster fieldset>div{border-top:1px solid #ccdce2;padding:12px 0;display:flex;align-items:center;flex-wrap:wrap;gap:8px}#roster label{flex:1;min-width:0;overflow-wrap:anywhere}#roster select{display:block;width:100%;margin-top:5px}@media print{#roster{display:none}}#board progress{width:100%;height:9px;accent-color:#08786b}#roster output{display:block;word-break:break-all;user-select:all;font-family:monospace}#roster button,#shared button{min-height:44px}#roster input,#roster select,#inviteCode{max-width:100%;min-width:0}#roster details{margin:12px 0}@media print{#shared{display:none}}</style>
 <header><nav><strong>◈　Agent Rehearsal　 /　 Enterprise 1.4</strong><a href="./index.html">Workday replay →</a><a id="langSwitch" style="color:white;font-weight:700;padding:6px" lang="hu" href="./enterprise-hu.html">Magyar</a></nav></header>
 <main><div id="cover"></div><div class="flex"><h1>Review capacity &amp; cost</h1><div class="hide"><button id="save">Save locally</button> <button id="print" class="primary">Executive report · PDF</button></div></div>
 <p>Choose which actions need a reviewer. See the annual cost and the risk left unattended.</p>
@@ -41,7 +41,7 @@ html{scroll-behavior:smooth}.subnav{display:flex;flex-wrap:wrap;gap:8px;margin:1
 <label>Confirm password<input type="password" id="repeatPass" required minlength="12" maxlength="128" autocomplete="new-password"></label>
 <button id="finishReset" type="submit">Save password</button> <button id="cancelReset" type="button">Back to sign in</button>
 </form>
-<div id="shared" hidden><select id="teams" aria-label="Workspace"></select><button id="reloadPlans">Refresh</button><button id="logout">Sign out</button><br><select id="versions" aria-label="Version"></select><button id="openPlan" disabled>Load snapshot</button><button id="pushPlan" disabled>Share new version</button>
+<div id="shared" hidden><details><summary id="joinLabel"></summary><input id="inviteCode" maxlength="64" autocomplete="off"><button id="joinTeam"></button></details><select id="teams" aria-label="Workspace"></select><button id="reloadPlans">Refresh</button><button id="logout">Sign out</button><br><select id="versions" aria-label="Version"></select><button id="openPlan" disabled>Load snapshot</button><button id="pushPlan" disabled>Share new version</button>
 <p id="history" style="overflow-wrap:anywhere"></p>
 <div id="roster"></div><div id="board"></div><fieldset id="review" hidden><legend>Independent review</legend>
 <p>Load the selected version before deciding. Each decision is permanent and applies only to that version.</p>
@@ -372,7 +372,12 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  el('history').textContent='Selected version '+p.id+' · '+p.author_id+' · '+p.created_at+' · '+(d?d.outcome+' by '+d.reviewer_id+' · '+d.decided_at+' · '+d.reason:'Pending')
  }
  el('versions').onchange=renderReview
+ const isHu=document.documentElement.lang==='hu'
+ el('joinLabel').textContent=isHu?'Meghívás elfogadása':'Accept invitation'
+ el('inviteCode').setAttribute('aria-label',isHu?'Meghívókód':'Invitation code')
+ el('joinTeam').textContent=isHu?'Csatlakozás':'Join workspace'
  function clearTeam(){
+ el('inviteCode').value=''
  resetReview()
  el('roster').replaceChildren();el('board').replaceChildren()
  session++;plans=[];members=[];el('teams').innerHTML='';el('versions').innerHTML=''
@@ -442,6 +447,19 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  const password=el('pass').value;clearTeam()
  await request('/auth/sign-in/email',{email:el('email').value,password})
  el('signinBox').hidden=true;el('shared').hidden=false
+ await loadTeams()
+ })
+ teamAction('joinTeam',async()=>{
+ const secret=el('inviteCode').value.trim()
+ el('inviteCode').value=''
+ const epoch=session
+ if(!/^[a-f0-9]{64}$/.test(secret)||await api('rpc/ar_accept',{secret})!==true){
+ if(epoch===session)logTeam(isHu?'Érvénytelen vagy lejárt meghívás, illetve meglévő tagság.':'Invalid or expired invitation, or already a member.')
+ return
+ }
+ if(epoch===session)await loadTeams()
+ })
+ async function loadTeams(){
  const loginSession=session
  const memberships=await api('ar_members?select=workspace,member_id,access_level,ar_organizations(name)')
  if(session!==loginSession)return
@@ -449,7 +467,7 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  el('teams').innerHTML=members.map(m=>'<option>'+esc((m.ar_organizations?.name||m.workspace)+' · '+({viewer:'Viewer',reviewer:'Reviewer',editor:'Editor'})[m.access_level])+'</option>').join('')
  if(!members.length)return logTeam('No workspace membership. Contact the administrator.')
  await versions()
- })
+ }
  teamAction('reloadPlans',versions)
  el('teams').onchange=el('reloadPlans').onclick
  teamAction('pushPlan',async()=>{
