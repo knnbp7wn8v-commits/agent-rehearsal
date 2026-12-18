@@ -41,7 +41,7 @@ html{scroll-behavior:smooth}.subnav{display:flex;flex-wrap:wrap;gap:8px;margin:1
 <label>Confirm password<input type="password" id="repeatPass" required minlength="12" maxlength="128" autocomplete="new-password"></label>
 <button id="finishReset" type="submit">Save password</button> <button id="cancelReset" type="button">Back to sign in</button>
 </form>
-<div id="shared" hidden><details><summary id="joinLabel"></summary><input id="inviteCode" maxlength="64" autocomplete="off"><button id="joinTeam"></button></details><select id="teams" aria-label="Workspace"></select><button id="reloadPlans">Refresh</button><button id="logout">Sign out</button><br><select id="versions" aria-label="Version"></select><button id="openPlan" disabled>Load snapshot</button><button id="pushPlan" disabled>Share new version</button>
+<div id="shared" hidden><details><summary id="joinLabel"></summary><input id="inviteCode" type="password" maxlength="64" autocomplete="off"><button id="joinTeam"></button></details><select id="teams" aria-label="Workspace"></select><button id="reloadPlans">Refresh</button><button id="logout">Sign out</button><br><select id="versions" aria-label="Version"></select><button id="openPlan" disabled>Load snapshot</button><button id="pushPlan" disabled>Share new version</button>
 <p id="history" style="overflow-wrap:anywhere"></p>
 <div id="roster"></div><div id="board"></div><fieldset id="review" hidden><legend>Independent review</legend>
 <p>Load the selected version before deciding. Each decision is permanent and applies only to that version.</p>
@@ -412,6 +412,18 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  try{logTeam('Working…');await fn()}catch(e){logTeam('Could not complete the request. Check access and session status.')}
  }}
  const box=el('newCredentials')
+ let invitation=''
+ if(location.hash.startsWith('#invite=')){
+  const value=location.hash.slice(8)
+  history.replaceState(null,'',location.pathname+location.search)
+  el('team').open=true
+  if(/^[a-f0-9]{64}$/.test(value)&&!location.search){
+   invitation=value
+   logTeam(isHu?'Lépj be a meghívott címmel, majd válaszd a Csatlakozás gombot. Első belépéshez kérj jelszóbeállító levelet, majd térj vissza erre a lapra.':'Sign in with the invited address, then choose Join workspace. For first access, request a password setup email and return to this tab.')
+  }else logTeam(isHu?'Hibás meghívó. Nyisd meg az eredeti levelet.':'Invalid invitation. Open the original email.')
+  el('team').scrollIntoView?.()
+  el('email').focus()
+ }
  const params=new URLSearchParams(location.search)
  let resetToken=params.get('token')
  if(params.has('token')||params.has('error')){
@@ -457,7 +469,15 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  const password=el('pass').value;clearTeam()
  await request('/auth/sign-in/email',{email:el('email').value,password})
  el('signinBox').hidden=true;el('shared').hidden=false
+ const loginEpoch=session
  await loadTeams()
+ if(invitation&&session===loginEpoch){
+  el('joinLabel').parentElement.open=true
+  el('inviteCode').value=invitation
+  invitation=''
+  el('joinTeam').focus()
+  logTeam(isHu?'A meghívó betöltve. A tagságot a Csatlakozás gombbal fogadhatod el.':'Invitation loaded. Select Join workspace to accept.')
+ }
  })
  teamAction('joinTeam',async()=>{
  const secret=el('inviteCode').value.trim()
@@ -467,7 +487,11 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  if(epoch===session)logTeam(isHu?'Érvénytelen vagy lejárt meghívás, illetve meglévő tagság.':'Invalid or expired invitation, or already a member.')
  return
  }
- if(epoch===session)await loadTeams()
+ if(epoch===session){
+  el('joinLabel').parentElement.open=false
+  await loadTeams()
+  if(epoch===session)logTeam(isHu?'Sikeresen csatlakoztál a munkaterülethez.':'You joined the workspace.')
+ }
  })
  async function loadTeams(){
  const loginSession=session
@@ -511,7 +535,7 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  await api('ar_decisions',{plan_id:p.id,outcome,reason})
  if(session===id)await versions()
  })
- teamAction('logout',async()=>{clearTeam();example(0);baselinePlan=structuredClone(state);refresh();await request('/auth/sign-out',{});logTeam('Signed out.')})
+ teamAction('logout',async()=>{invitation='';clearTeam();example(0);baselinePlan=structuredClone(state);refresh();await request('/auth/sign-out',{});logTeam('Signed out.')})
 }
 el('langSwitch').onclick=e=>{
  try{
