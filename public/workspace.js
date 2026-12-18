@@ -38,6 +38,38 @@ window.workspaceBoard = function(root, plans, selected, calculate, money, number
   [t('Approval rate among decisions','Jóváhagyások aránya a döntések között'),decided.length?Math.round(100*decided.filter(p=>result(p)==='approved').length/decided.length)+'%':'—'],
   [t('Mean decision time (h)','Átlagos döntési idő (óra)'),hours.length?(hours.reduce((a,b)=>a+b,0)/hours.length).toLocaleString(hu?'hu-HU':'en-GB',{maximumFractionDigits:1}):'—']
  ])add(add(summary,'div',title),'strong',String(value))
+ const pending=plans.filter(p=>result(p)==='pending')
+ const escalated=overdue.filter(p=>Date.now()-Date.parse(p.created_at)>=172800000)
+ const action=t('Escalate to a manager','Vezetői egyeztetés szükséges')
+ if(escalated.length)add(root,'p',action+' (≥48 h) · '+escalated.length)
+ const print=add(root,'button',t('Management report · Print / Save PDF','Vezetői jelentés · Nyomtatás / Mentés PDF-be'))
+ print.type='button'
+ print.dataset.report='management'
+ print.onclick=()=>{
+  const report=add(document.body,'article','')
+  report.id='ar-management'
+  add(report,'style',`
+   #ar-management{display:none}
+   @media print{ @page{size:A4 portrait;margin:14mm}
+    body > :not(#ar-management){display:none!important}
+    #ar-management{display:block!important;background:white;color:#142942;font:12pt/1.6 system-ui;padding:1cm}
+    #ar-management h1{border-bottom:3px solid #08786d;font-size:21pt}
+    #ar-management p{border-bottom:1px solid #ccd5dc;margin:0;padding:5pt}
+    #ar-management b{float:right}
+   }`)
+  add(report,'small','Agent Rehearsal · '+date(new Date().toISOString()))
+  add(report,'h1',t('Management report','Vezetői jelentés'))
+  add(report,'small',t('Loaded versions (max. 50)','Betöltött verziók (legfeljebb 50)')+' · '+plans.length)
+  const row=(label,n)=>add(add(report,'p',label),'b',String(n))
+  for(const card of [...counts.children,...summary.children])
+   row(card.firstChild.textContent,card.querySelector('strong').textContent)
+  add(report,'h2',t('Pending reviews by age','Függő tételek várakozási idő szerint'))
+  row(t('Under 24 hours','24 órán belül'),pending.length-overdue.length)
+  row(t('Reminder due','Emlékeztető esedékes')+' (24–<48 h)',overdue.length-escalated.length)
+  row(action+' (≥48 h)',escalated.length)
+  add(report,'small',t('Suggested actions only. No emails sent.','Javasolt teendők. A jelentés nem küld e-mailt.'))
+  try{window.print()}finally{report.remove()}
+ }
  const current=plans[selected]
  if(!current)return
  const notice=add(root,'p','')

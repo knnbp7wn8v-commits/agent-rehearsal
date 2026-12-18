@@ -24,6 +24,19 @@ async function run(lang){
  root.querySelector('details button').click()
  const text=await csv.text()
  assert(text.includes("'=SUM(A1)")&&text.includes("' +danger;")&&text.includes('""test""'))
+ const aged=h=>({...plan,created_at:new Date(Date.now()-h*3600000).toISOString()})
+ w.workspaceBoard(root,[reviewed,aged(23),aged(24),aged(48)],0)
+ let title,values
+ w.print=()=>{
+  const report=w.document.querySelector('#ar-management')
+  title=report.textContent
+  values=[...report.querySelectorAll('b')].map(e=>e.textContent)
+ }
+ root.querySelector('[data-report]').click()
+ assert.match(title,lang==='hu'?/Vezetői jelentés/:/Management report/)
+ assert.doesNotMatch(title,/SUM|danger|writer/)
+ assert.deepEqual(values,['3','1','0','2','100%','2','1','1','1'])
+ assert(!w.document.querySelector('#ar-management'))
  w.close()
 }
 Promise.all(['hu','en'].map(run)).then(()=>console.log('Notification and audit tests passed'))

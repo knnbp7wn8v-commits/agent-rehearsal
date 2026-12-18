@@ -1,7 +1,14 @@
 # Agent Rehearsal
-Commercial Potential · [Live demo](https://agent-rehearsal.amplify.app/) · v1.0 source
+Commercial Potential · [Live demo](https://agent-rehearsal.amplify.app/) · Enterprise 1.4
 
 How much human review does an AI support team need? Compare approval policies on twelve fictional actions across Support, Finance and People. The simulator runs entirely in the browser. No real messages, payments or AI calls.
+
+## Quick demo
+Open the public replay without signing in. Select Invoice redirect, compare Starter and Unrestricted, then require review for bank changes. Reduce the review budget and check how many minutes are missing.
+
+The [English](https://agent-rehearsal.amplify.app/enterprise.html) and [Hungarian](https://agent-rehearsal.amplify.app/enterprise-hu.html) workspaces require membership for shared decisions. Open Decision overview to print a management summary or save as PDF. The report covers up to 50 loaded versions and omits names, comments and identifiers. The 24 and 48 hour bands measure elapsed time since sharing. They do not send email.
+
+The public simulator works independently of the hosted workspace. The invitation mail service runs separately on AWS Lambda behind API Gateway. Its deployment and credentials are outside this repository.
 
 ## v0.4 interactive replay
 Press Play to advance every four seconds or pick an event. Select Invoice redirect and switch between Starter and Unrestricted to see the same decision change. Adjusting a rule pauses playback. Summary cards always cover the full filtered day.
@@ -64,6 +71,6 @@ Maintain the English pages and localize.py. Run python3 localize.py to regenerat
 For an optional dedicated team backend, run organizations.sql after workspace.sql and decisions.sql. Existing workspace UUIDs become placeholder names. An administrator provisions organizations before assigning members. The history table records future role changes and the database session user. When an administrator login is shared, it cannot identify individual operators. Configure the public endpoint and publishable key in both language versions only after staging validation.
 
 ## Amplify backend deployment
-Use the four ordered SQL files under migrations/ as the deployment source. The root SQL files are historical references. Do not execute both sets. Before applying to an existing database, check for existing tables and migration history. Run node review-test.cjs with PGlite to check row isolation and review decisions.
+Use the seven ordered SQL files under migrations/ as the deployment source. The root SQL files are historical references. Do not execute both sets. Before applying to an existing database, check for existing tables and migration history. Run node review-test.cjs with PGlite to check row isolation and review decisions.
 The hosted build runs tests and generates dist/ from public/. Only AMPLIFY_BACKEND_URL and AMPLIFY_BACKEND_PUBLISHABLE_KEY are injected. A missing setting stops the build. Do not commit generated files, login profiles or local secrets.
 Provision organization memberships explicitly using authenticated application user IDs. Console access does not imply membership. Confirm /health, authentication and cross-organization denial in preview before production.
