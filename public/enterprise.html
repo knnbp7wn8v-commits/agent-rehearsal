@@ -8,8 +8,8 @@ html{scroll-behavior:smooth}.subnav{display:flex;flex-wrap:wrap;gap:8px;margin:1
 @media print{.subnav{display:none}.split{break-inside:avoid}#matrix button{display:block}*{print-color-adjust:exact}#govern{break-before:page}#report{overflow-wrap:anywhere}}
 #cover{display:none}#curve{border:solid #abc;border-width:0 0 1px 1px;margin:18px;height:165px;position:relative;background:linear-gradient(#edf6f6,white)}#curve button{position:absolute;transform:translate(-50%,50%);border:2px solid white;padding:0;width:16px;height:16px;border-radius:50%;background:#08786b}#curve button[aria-pressed=true]{background:#c44912;z-index:2}#trade select,#goal{max-width:100%}
  @media print{#cover{display:block;break-after:page;padding:12mm;overflow-wrap:anywhere}#trade{display:none!important}#report{break-before:page}#matrix button{display:block!important}#cover svg{width:90%;height:100px}}
- #langSwitch{white-space:nowrap}header nav,header>div{flex-wrap:wrap;gap:8px}article,section{min-width:0;overflow-wrap:anywhere}select{max-width:100%}</style>
-<header><nav><strong>◈　Agent Rehearsal　 /　 Enterprise 1.3</strong><a href="./index.html">Workday replay →</a><a id="langSwitch" style="color:white;font-weight:700;padding:6px" lang="hu" href="./enterprise-hu.html">Magyar</a></nav></header>
+ #langSwitch{white-space:nowrap}header nav,header>div{flex-wrap:wrap;gap:8px}article,section{min-width:0;overflow-wrap:anywhere}select{max-width:100%}#board{overflow-wrap:anywhere}#board:empty{display:none}#board .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}#board .counts div{background:#e5f4f1;padding:12px;border-radius:10px;border-top:3px solid #08786b}#board .counts div:first-child{border-color:#b7791f;background:#fff5df}#board .counts div:last-child{border-color:#af4054;background:#fff0f2}#board strong{font-variant-numeric:tabular-nums}#board .counts strong{display:block;font-size:24px}#board small{display:block;color:#435767}#board li{padding:8px;border-bottom:1px solid #ccdce2}#board select{display:block;width:100%}#shared{min-width:0;overflow-wrap:anywhere}@media(max-width:600px){#team button,#team select,#team input,#team textarea{width:100%;margin:4px 0;min-height:44px;font-size:16px}#board .counts{grid-template-columns:1fr}#board .counts strong{float:right;font-size:16px}#board ol{padding-left:22px}}@media print{#board{display:none}}#roster fieldset{min-width:0;border:0;padding:0}#roster fieldset>div{border-top:1px solid #ccdce2;padding:12px 0;display:flex;align-items:center;flex-wrap:wrap;gap:8px}#roster label{flex:1;min-width:0;overflow-wrap:anywhere}#roster select{display:block;width:100%;margin-top:5px}@media print{#roster{display:none}}</style>
+<header><nav><strong>◈　Agent Rehearsal　 /　 Enterprise 1.4</strong><a href="./index.html">Workday replay →</a><a id="langSwitch" style="color:white;font-weight:700;padding:6px" lang="hu" href="./enterprise-hu.html">Magyar</a></nav></header>
 <main><div id="cover"></div><div class="flex"><h1>Review capacity &amp; cost</h1><div class="hide"><button id="save">Save locally</button> <button id="print" class="primary">Executive report · PDF</button></div></div>
 <p>Choose which actions need a reviewer. See the annual cost and the risk left unattended.</p>
 <div id="status" role="status"></div>
@@ -43,7 +43,7 @@ html{scroll-behavior:smooth}.subnav{display:flex;flex-wrap:wrap;gap:8px;margin:1
 </form>
 <div id="shared" hidden><select id="teams" aria-label="Workspace"></select><button id="reloadPlans">Refresh</button><button id="logout">Sign out</button><br><select id="versions" aria-label="Version"></select><button id="openPlan" disabled>Load snapshot</button><button id="pushPlan" disabled>Share new version</button>
 <p id="history" style="overflow-wrap:anywhere"></p>
-<fieldset id="review" hidden><legend>Independent review</legend>
+<div id="roster"></div><div id="board"></div><fieldset id="review" hidden><legend>Independent review</legend>
 <p>Load the selected version before deciding. Each decision is permanent and applies only to that version.</p>
 <label>Decision reason <input id="reason" maxlength="500"></label>
 <button type="button" id="approve">Approve version</button>
@@ -54,7 +54,7 @@ html{scroll-behavior:smooth}.subnav{display:flex;flex-wrap:wrap;gap:8px;margin:1
 <label>Passphrase · 16+ characters<input type="password" id="secret" autocomplete="off"></label> <button id="key">Generate and copy passphrase</button>
 <label>Pre-signed S3 PUT or GET URL<input type="password" id="url" autocomplete="off"></label><button id="put">Encrypt &amp; upload (PUT)</button> <button id="get">Decrypt &amp; restore (GET)</button><p id="cloud" role="status"></p></details>
 <footer>Estimated exposure = automated count × loss probability × loss amount × workdays. This model excludes losses after review, correlated losses and operating overhead. Capacity released is relative to reviewing everything. It is not guaranteed cash savings. FTE assumes all paid hours are available for reviews. Simulations only.</footer><section><h2>Oversight evidence</h2><p>Review prompts only. Assess applicability separately.</p><p><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng">EU AI Act · Articles 14 and 26</a> · For applicable high-risk systems, document reviewer competence, authority and override tests.</p><p><a href="https://www.nist.gov/itl/ai-risk-management-framework/nist-ai-rmf-playbook">NIST AI RMF</a> · Govern — assign owners. Map — identify affected users. Measure — compare observed losses. Manage — record corrective actions.</p><p><a href="https://www.iso.org/standard/81230.html">ISO/IEC 42001</a> · Set an oversight objective and retain review records and improvement decisions.</p></section></main>
-<script>
+<script src="./workspace.js"></script><script>
 const templates=[
 [['Support','Routine requests',7000,0,2,0,0,0,0],['Support','Unverified attachments',1000,4,4,400,0.2,0,1],['Finance','Bank changes',200,5,10,25000,0.1,1,1],['People','Salary exports',300,5,5,5000,0.15,0,0],['Support','Internal notes',1500,3,3,250,0.2,0,0]],
 [['Payments','New beneficiary',160,8,7,8500,.1,1,1],['Loans','Document release',240,6,5,2100,.15,0,0],['Cards','Address update',600,3,2,300,.2,0,1],['Help','Balance FAQ',3000,0,1,0,0,0,0]],
@@ -340,6 +340,7 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  const logTeam=t=>el('teamMessage').textContent=t
  async function request(path,data,token){
  const headers={apikey:cfg.publishableKey}
+ if(path==='/auth/request-password-reset')headers['Accept-Language']=document.documentElement.lang
  if(token)headers.Authorization='Bearer '+token
  if(data)headers['Content-Type']='application/json'
  if(['/rest/ar_plans','/rest/ar_decisions'].includes(path))headers.Prefer='return=representation'
@@ -358,7 +359,12 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  el('review').hidden=true
  el('reason').value=''
  }
+ function canReview(p){
+ const m=members[el('teams').selectedIndex]
+ return !!p&&m?.access_level==='reviewer'&&m.member_id!==p.author_id
+ }
  function renderReview(){
+ window.workspaceBoard?.(el('board'),plans,el('versions').selectedIndex,x=>compute(validate(x)).current,eur,num,plans.length&&canReview(plans[el('versions').selectedIndex])?'reviewer':null)
  resetReview()
  const p=plans[el('versions').selectedIndex]
  if(!p)return
@@ -368,6 +374,7 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  el('versions').onchange=renderReview
  function clearTeam(){
  resetReview()
+ el('roster').replaceChildren();el('board').replaceChildren()
  session++;plans=[];members=[];el('teams').innerHTML='';el('versions').innerHTML=''
  el('shared').hidden=true;el('signinBox').hidden=false;el('pass').value=''
  }
@@ -375,12 +382,13 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  resetReview()
  const id=++session
  const m=members[el('teams').selectedIndex]
- plans=[];el('versions').innerHTML='';el('pushPlan').disabled=true;el('openPlan').disabled=true
+ el('roster').replaceChildren();el('board').replaceChildren();plans=[];el('versions').innerHTML='';el('pushPlan').disabled=true;el('openPlan').disabled=true
  if(!m)return
  const result=await api('ar_plans?select=id,author_id,created_at,plan,ar_decisions(outcome,reviewer_id,decided_at,reason)&workspace=eq.'+encodeURIComponent(m.workspace)+'&order=created_at.desc&limit=50')
  if(session!==id)return
+ void window.workspaceAdmin?.(el('roster'),m.workspace,api,()=>session===id)
  plans=result.map(p=>({...p,ar_decisions:Array.isArray(p.ar_decisions)?p.ar_decisions[0]:p.ar_decisions}))
- el('versions').innerHTML=plans.map(x=>'<option>'+esc((x.ar_decisions?.outcome||'pending')+' · '+x.created_at+' · '+x.plan.title)+'</option>').join('')
+ el('versions').innerHTML=plans.map(x=>'<option>'+esc((x.ar_decisions?.outcome||'pending')+' · '+x.created_at+' · '+(x.plan?.title||'—'))+'</option>').join('')
  el('pushPlan').disabled=m.access_level!=='editor';el('openPlan').disabled=!plans.length
  renderReview()
  logTeam(plans.length+' snapshots available. Latest 50 shown.')
@@ -434,7 +442,10 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  const password=el('pass').value;clearTeam()
  await request('/auth/sign-in/email',{email:el('email').value,password})
  el('signinBox').hidden=true;el('shared').hidden=false
- members=await api('ar_members?select=workspace,access_level,ar_organizations(name)')
+ const loginSession=session
+ const memberships=await api('ar_members?select=workspace,member_id,access_level,ar_organizations(name)')
+ if(session!==loginSession)return
+ members=memberships
  el('teams').innerHTML=members.map(m=>'<option>'+esc((m.ar_organizations?.name||m.workspace)+' · '+({viewer:'Viewer',reviewer:'Reviewer',editor:'Editor'})[m.access_level])+'</option>').join('')
  if(!members.length)return logTeam('No workspace membership. Contact the administrator.')
  await versions()
@@ -444,7 +455,13 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  teamAction('pushPlan',async()=>{
  const m=members[el('teams').selectedIndex]
  if(m?.access_level!=='editor')throw Error()
- const result=await api('ar_plans',{workspace:m.workspace,plan:valid()})
+ const id=session
+ if(el('pushPlan').disabled)return
+ el('pushPlan').disabled=true
+ let result
+ try{result=await api('ar_plans',{workspace:m.workspace,plan:valid()})}
+ finally{if(id===session)el('pushPlan').disabled=false}
+ if(id!==session)return
  if(!result?.length)throw Error()
  await versions()
  })
@@ -453,13 +470,13 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  renderReview()
  if(!state)throw Error()
  loadedVersion=p.id
- el('review').hidden=!!p.ar_decisions||members[el('teams').selectedIndex]?.access_level!=='reviewer'
+ el('review').hidden=!!p.ar_decisions||!canReview(p)
  logTeam('Snapshot loaded.')})
  for(const [button,outcome] of [['approve','approved'],['reject','rejected']])teamAction(button,async()=>{
  const p=plans[el('versions').selectedIndex]
  const reason=el('reason').value.trim()
  if(!reason)return logTeam('Enter a decision reason.')
- if(!p||loadedVersion!==p.id||p.ar_decisions||members[el('teams').selectedIndex]?.access_level!=='reviewer')throw Error()
+ if(!p||loadedVersion!==p.id||p.ar_decisions||!canReview(p))throw Error()
  if(!confirm('Record '+outcome+' for '+p.plan.title+' · '+p.id+'?'))return logTeam('Cancelled.')
  const id=session
  resetReview()

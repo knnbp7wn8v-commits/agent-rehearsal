@@ -1,0 +1,127 @@
+/* Only receives snapshots already visible to this workspace member. */
+window.workspaceBoard = function(root, plans, selected, calculate, money, number, role) {
+ const hu=document.documentElement.lang==='hu'
+ const t=(en,magyar)=>hu?magyar:en
+ const status={pending:t('Pending','Függőben'),approved:t('Approved','Jóváhagyva'),rejected:t('Rejected','Elutasítva')}
+ const result=p=>p.ar_decisions?.outcome||'pending'
+ const date=v=>Number.isFinite(Date.parse(v))?new Date(v).toLocaleString(hu?'hu-HU':'en-GB'):v
+ const add=(parent,tag,text)=>{
+  const node=document.createElement(tag)
+  node.textContent=text
+  parent.append(node)
+  return node
+ }
+ const prev=root.querySelector('select')?.value
+ const expanded=root.querySelector('details')?.open
+ root.replaceChildren()
+ if(!plans.length)return
+ add(root,'h3',t('Decision overview','Döntési áttekintés'))
+ add(root,'small',t('Latest 50 versions at most · local time','Legfeljebb az utolsó 50 verzió · helyi idő'))
+ const counts=add(root,'div','')
+ counts.className='counts'
+ for(const [key,label] of Object.entries(status)){
+  const card=add(counts,'div',label)
+  add(card,'strong',plans.filter(p=>result(p)===key).length)
+ }
+ const current=plans[selected]
+ if(!current)return
+ const notice=add(root,'p','')
+ notice.setAttribute('role','status')
+ notice.textContent=result(current)==='pending'?
+  (role==='reviewer'?t('Load this version to review it.','A felülvizsgálathoz töltsd be ezt a verziót.'):t('Waiting for an independent reviewer.','Független felülvizsgálóra vár.')):
+  status[result(current)]+' · '+current.ar_decisions.reason
+ const others=plans.filter(p=>p.id!==current.id)
+ if(others.length){
+  const label=add(root,'label',t('Compare selected version against','A kiválasztott verzió viszonyítási alapja'))
+  const select=add(label,'select','')
+  for(const p of others)select.add(new Option(date(p.created_at)+' · '+p.plan?.title+' · '+p.id.slice(0,8),p.id))
+  if(others.some(p=>p.id===prev))select.value=prev
+  const diff=add(root,'div','')
+  diff.setAttribute('aria-live','polite')
+  select.onchange=()=>{
+   diff.replaceChildren()
+   try{
+    const base=others.find(p=>p.id===select.value)
+    const a=calculate(base.plan),b=calculate(current.plan)
+    for(const [key,name,fmt] of [['cost',t('Annual review cost','Éves ellenőrzési költség'),money],['loss',t('Annual exposure','Éves kitettség'),money],['fte','FTE',number],['left',t('Residual points','Maradó pontszám'),number]]){
+     const delta=b[key]-a[key]
+     const row=add(diff,'p',name+' · '+fmt(a[key])+' → '+fmt(b[key]))
+     add(row,'strong',' ('+(delta>0?'+':'')+fmt(delta)+')')
+    }
+   }catch{add(diff,'p',t('Invalid snapshot. Comparison unavailable.','Hibás verzió. Az összehasonlítás nem érhető el.'))}
+  }
+  select.onchange()
+ }else add(root,'p',t('Share another version to compare results.','Az összehasonlításhoz ossz meg még egy verziót.'))
+ const audit=add(root,'details','')
+ audit.open=!!expanded
+ add(audit,'summary',t('Version and decision log','Verziók és döntések naplója'))
+ const list=add(audit,'ol','')
+ const events=[]
+ for(const p of plans){
+  events.push([p.created_at,p,t('Shared','Megosztás'),p.author_id,''])
+  const d=p.ar_decisions
+  if(d)events.push([d.decided_at,p,status[d.outcome],d.reviewer_id,d.reason])
+ }
+ for(const [time,p,action,actor,reason] of events.sort((a,b)=>Date.parse(b[0])-Date.parse(a[0]))){
+  const item=add(list,'li',date(time)+' · '+action+' · '+p.plan?.title)
+  add(item,'small',actor+' · '+p.id)
+  if(reason)add(item,'p',reason)
+ }
+}
+
+// Authorization is checked on every RPC. Ignore late responses after a team switch.
+window.workspaceAdmin = async function(root,target,api,active) {
+ const hu=document.documentElement.lang==='hu'
+ const t=(en,magyar)=>hu?magyar:en
+ const roles={viewer:t('Viewer','Megtekintő'),editor:t('Editor','Szerkesztő'),reviewer:t('Reviewer','Jóváhagyó'),revoke:t('Revoke access','Hozzáférés visszavonása')}
+ const add=(parent,tag,text)=>{
+  const node=document.createElement(tag)
+  node.textContent=text
+  parent.append(node)
+  return node
+ }
+ const error=t('Check permissions and refresh the workspace.','Ellenőrizd a jogosultságokat, majd frissítsd a munkaterületet.')
+ async function refresh(message){
+  const rows=await api('rpc/ar_roster',{target})
+  if(!active())return
+  root.replaceChildren()
+  if(!Array.isArray(rows)||!rows.length)return
+  const panel=add(root,'details','')
+  panel.open=!!message
+  add(panel,'summary',t('Manage members','Tagok kezelése')+' · '+rows.length)
+  add(panel,'small',t('Changes affect this workspace only. Administrator accounts are protected.','A módosítás csak erre a munkaterületre érvényes. Az adminisztrátori fiókok védettek.'))
+  const status=add(panel,'p',message)
+  status.setAttribute('role','status')
+  const group=add(panel,'fieldset','')
+  add(group,'legend',t('Member ID and role','Tagazonosító és szerepkör'))
+  for(const row of rows){
+   const line=add(group,'div','')
+   const label=add(line,'label',row.uid+' · '+roles[row.role_name])
+   if(row.protected){
+    add(line,'small',t('Administrator','Adminisztrátor'))
+    continue
+   }
+   const select=add(label,'select','')
+   for(const [key,value] of Object.entries(roles))select.add(new Option(value,key))
+   select.value=row.role_name
+   const save=add(line,'button',t('Apply change','Módosítás'))
+   save.type='button'
+   save.disabled=true
+   select.onchange=()=>{save.disabled=select.value===row.role_name}
+   save.onclick=async()=>{
+    const next=select.value
+    if(!active()||group.disabled||next===row.role_name)return
+    if(!confirm(row.uid+'\n'+roles[row.role_name]+' → '+roles[next]+'?'))return
+    group.disabled=true
+    status.textContent=t('Saving…','Mentés…')
+    try{
+     const ok=await api('rpc/ar_change_member',{target,subject_id:row.uid,previous_role:row.role_name,next_role:next})
+     if(!active())return
+     if(ok!==true)throw Error()
+     await refresh(t('Membership updated.','Tagság módosítva.'))
+    }catch{if(active())status.textContent=error}
+   }
+  }
+ }
+ try{await refresh('')}catch{if(active())root.textContent=t('Member management is unavailable.','A tagkezelés nem érhető el.')}
+}

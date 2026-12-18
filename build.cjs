@@ -14,3 +14,4 @@ for(const file of ['index.html','index-hu.html','enterprise.html','enterprise-hu
  }
  fs.writeFileSync('dist/'+file,html)
 }
+fs.copyFileSync('public/workspace.js','dist/workspace.js')
