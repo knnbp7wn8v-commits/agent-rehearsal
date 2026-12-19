@@ -165,6 +165,21 @@
    formula((auto.map(r=>eur(loss(r))).join(' + ')||eur(0))+' = '+eur(c.loss))
    lines(t('Expected loss per year','Éves várható veszteség'),auto,r=>n(r[2])+' × '+n(r[6])+'% × '+eur(r[5])+' × '+n(s.days)+' = '+eur(loss(r)))
   }
+  const nav=make(box,'div','','bar')
+  function edit(label,selector){
+   const field=q(selector)
+   if(!field)return
+   make(nav,'button',label).onclick=()=>{
+    close()
+    field.focus({preventScroll:true})
+    field.scrollIntoView?.({block:'center',inline:'nearest',behavior:'instant'})
+   }
+  }
+  if(i===1||i===5)edit(t('Edit hourly cost','Óradíj módosítása'),'#rate')
+  if(i===2)edit(t('Edit hours per FTE','Napi munkaidő módosítása'),'#hours')
+  if(i===6)edit(t('Edit workdays','Munkanapok módosítása'),'#days')
+  if(i===3)edit(t('Edit daily volume','Napi mennyiség módosítása'),'#volume')
+  edit(t('Edit actions','Műveletek módosítása'),'#rows tr:first-child td:nth-child(3) input')
   p(t('Totals use unrounded inputs.','Az összesítés kerekítés előtti értékekkel számol.'))
  }
  if(enterprise){
@@ -179,5 +194,5 @@
   }
   buttons();new MutationObserver(buttons).observe(metrics,{childList:true})
  }
- try{if((!enterprise||!location.hash)&&!localStorage.getItem(key)&&typeof box.showModal==='function')tour()}catch{}
+ try{if((!enterprise||!skipInitialTour)&&!localStorage.getItem(key)&&typeof box.showModal==='function')tour()}catch{}
 })()
