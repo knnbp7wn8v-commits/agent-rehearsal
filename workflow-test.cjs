@@ -9,7 +9,7 @@ async function run(){
  grant usage on schema auth to authenticated;`)
  for(const f of fs.readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort())await db.exec(fs.readFileSync('migrations/'+f,'utf8'))
  const wid=(await db.query("select id from ar_organizations where name='Mestero'")).rows[0].id
- await db.query("insert into ar_members values ($1,'writer','editor'),($1,'reader','reviewer')",[wid])
+ await db.query("insert into ar_members values ($1,'writer','editor'),($1,'reader','viewer')",[wid])
  function client(user,file){
   const html=fs.readFileSync('public/'+file,'utf8').replace('<script src="./workspace.js"></script>',()=>'<script>'+fs.readFileSync('public/workspace.js','utf8')+'</script>').replace("endpoint:'',publishableKey:''","endpoint:'https://test.invalid',publishableKey:'mock'")
   async function fetch(url,opt){
@@ -43,9 +43,17 @@ async function run(){
  await b('login').onclick()
  assert(b('pushPlan').disabled)
  await b('openPlan').onclick()
+ assert(b('review').hidden)
+ await db.query("update ar_members set access_level='reviewer' where member_id='reader'")
+ await b('reloadPlans').onclick()
+ await b('openPlan').onclick()
  assert(!b('review').hidden)
  b('reason').value='Independent test'
  await b('approve').onclick()
+ await db.query("update ar_members set access_level='viewer' where member_id='reader'")
+ await b('reloadPlans').onclick()
+ assert.match(b('teams').textContent,/viewer/i)
+ assert(b('review').hidden)
  await a('reloadPlans').onclick()
  assert.match(a('history').textContent,/jóváhagyva/)
  assert.match(a('board').textContent,/Independent test/)
