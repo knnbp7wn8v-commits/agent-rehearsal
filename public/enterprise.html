@@ -510,15 +510,25 @@ if(workspaceConfig.endpoint&&workspaceConfig.publishableKey){
  }
  })
  async function loadTeams(){
- const loginSession=session
+ const previous=members[el('teams').selectedIndex]?.workspace
+ stopUpdates()
+ resetReview()
+ const loginSession=++session
+ members=[];plans=[]
+ el('teams').replaceChildren();el('versions').replaceChildren()
+ el('board').replaceChildren();el('roster').replaceChildren()
+ el('history').textContent=''
+ el('pushPlan').disabled=true;el('openPlan').disabled=true
  const memberships=await api('ar_members?select=workspace,member_id,access_level,ar_organizations(name)')
  if(session!==loginSession)return
  members=memberships
  el('teams').innerHTML=members.map(m=>'<option>'+esc((m.ar_organizations?.name||m.workspace)+' · '+({viewer:'Viewer',reviewer:'Reviewer',editor:'Editor'})[m.access_level])+'</option>').join('')
  if(!members.length)return logTeam('No workspace membership. Contact the administrator.')
+ const selected=members.findIndex(m=>m.workspace===previous)
+ if(selected>=0)el('teams').selectedIndex=selected
  await versions()
  }
- teamAction('reloadPlans',versions)
+ teamAction('reloadPlans',loadTeams)
  el('teams').onchange=el('reloadPlans').onclick
  teamAction('pushPlan',async()=>{
  const m=members[el('teams').selectedIndex]
